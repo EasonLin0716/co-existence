@@ -1,0 +1,98 @@
+name: Deploy slides to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.22.0
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Configure the project-site base path for this build
+        run: |
+          node --input-type=module <<'NODE'
+          import { copyFile, writeFile } from 'node:fs/promises';
+          const repository = process.env.GITHUB_REPOSITORY.split('/')[1];
+          await copyFile('open-slide.config.ts', 'open-slide.pages-source.ts');
+          await writeFile('open-slide.config.ts', [
+            "import config from './open-slide.pages-source';",
+            `export default { ...config, base: ${JSON.stringify(`/${repository}/`)} };`,
+            '',
+          ].join('\n'));
+          NODE
+
+      - name: Build slides
+        run: pnpm build
+
+      - name: Add entry points for direct slide links
+        run: |
+          node --input-type=module <<'NODE'
+          import { access, copyFile, mkdir, readdir, writeFile } from 'node:fs/promises';
+          import path from 'node:path';
+          const routes = ['themes', 'assets'];
+          for (const entry of await readdir('slides', { withFileTypes: true })) {
+            if (!entry.isDirectory()) continue;
+            try { await access(path.join('slides', entry.name, 'index.tsx')); }
+            catch { continue; }
+            routes.push(`s/${entry.name}`, `s/${entry.name}/presenter`);
+          }
+          for (const entry of await readdir('themes', { withFileTypes: true })) {
+            if (entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'README.md') {
+              routes.push(`themes/${entry.name.slice(0, -3)}`);
+            }
+          }
+          for (const route of routes) {
+            const directory = path.join('dist', route);
+            await mkdir(directory, { recursive: true });
+            await copyFile('dist/index.html', path.join(directory, 'index.html'));
+          }
+          await copyFile('dist/index.html', 'dist/404.html');
+          await writeFile('dist/.nojekyll', '');
+          console.log(`Prepared ${routes.length} direct routes and the 404 fallback.`);
+          NODE
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Deploy site
+        id: deployment
+        uses: actions/deploy-pages@v4
