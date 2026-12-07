@@ -1,5 +1,5 @@
-import type { CSSProperties, ReactNode } from 'react';
-import { useSlidePageNumber } from '@open-slide/core';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { Step, Steps, useIsActivePage, useSlidePageNumber } from '@open-slide/core';
 import type { DesignSystem, Page, SlideMeta, SlideTransition } from '@open-slide/core';
 
 export const design: DesignSystem = {
@@ -12,9 +12,9 @@ export const design: DesignSystem = {
   radius: 20,
 };
 export const transition: SlideTransition = {
-  duration: 240,
+  duration: 260,
   exit: { keyframes: [{ opacity: 1 }, { opacity: 1 }] },
-  enter: { easing: 'cubic-bezier(0, 0, 0.2, 1)', keyframes: [{ opacity: 0 }, { opacity: 1 }] },
+  enter: { easing: 'cubic-bezier(0, 0, 0.2, 1)', keyframes: [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }] },
 };
 const ink = 'var(--osd-text)';
 const accent = 'var(--osd-accent)';
@@ -23,193 +23,213 @@ const line = '#d7dfd6';
 const mint = '#e1ece3';
 const amber = '#a65c36';
 const cream = '#fffcf6';
+const sand = '#eee3d3';
 const box: CSSProperties = { background: cream, border: `2px solid ${line}`, borderRadius: 'var(--osd-radius)' };
 const Footer = ({ source }: { source: string }) => {
   const { current, total } = useSlidePageNumber();
-  return <footer style={{ position: 'absolute', left: 120, right: 120, bottom: 42, display: 'flex', justifyContent: 'space-between', color: muted, fontSize: 24 }}>
-    <span>{source}</span><span>{String(current).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
-  </footer>;
+  return <footer style={{ position: 'absolute', left: 120, right: 120, bottom: 42, display: 'flex', justifyContent: 'space-between', color: muted, fontSize: 24 }}><span>{source}</span><span>{String(current).padStart(2, '0')} / {String(total).padStart(2, '0')}</span></footer>;
 };
-const Frame = ({ chapter, title, subtitle, children, source }: { chapter: string; title: string; subtitle?: string; children: ReactNode; source: string }) => (
-  <section style={{ width: '100%', height: '100%', boxSizing: 'border-box', position: 'relative', padding: '100px 120px', background: 'var(--osd-bg)', color: ink, fontFamily: 'var(--osd-font-body)' }}>
-    <div style={{ color: accent, fontWeight: 700, fontSize: 24, letterSpacing: 3, marginBottom: 24 }}>{chapter}</div>
-    <h1 style={{ fontFamily: 'var(--osd-font-display)', fontWeight: 800, fontSize: 72, lineHeight: 1.2, letterSpacing: -2, margin: 0 }}>{title}</h1>
-    {subtitle && <p style={{ fontSize: 32, lineHeight: 1.5, color: muted, margin: '20px 0 0' }}>{subtitle}</p>}
-    <div style={{ marginTop: 46 }}>{children}</div>
-    <Footer source={source} />
-  </section>
-);
-const Tag = ({ children, warm = false }: { children: ReactNode; warm?: boolean }) => <span style={{ display: 'inline-block', background: warm ? '#f5e5d7' : mint, color: warm ? amber : accent, padding: '10px 20px', borderRadius: 999, fontSize: 25, fontWeight: 650 }}>{children}</span>;
-const Card = ({ n, title, children, style }: { n?: string; title: string; children: ReactNode; style?: CSSProperties }) => <div style={{ ...box, boxSizing: 'border-box', padding: 32, ...style }}>
-  {n && <div style={{ fontSize: 26, color: accent, fontWeight: 750, marginBottom: 18 }}>{n}</div>}
-  <h2 style={{ fontSize: 40, lineHeight: 1.3, margin: 0, fontWeight: 750 }}>{title}</h2>
-  <div style={{ fontSize: 32, lineHeight: 1.6, color: muted, marginTop: 20 }}>{children}</div>
-</div>;
-const Note = ({ children, warm = false }: { children: ReactNode; warm?: boolean }) => <div style={{ background: warm ? '#f5e5d7' : mint, borderRadius: 16, padding: '24px 30px', marginTop: 32, fontSize: 32, lineHeight: 1.5, color: warm ? amber : ink }}>{children}</div>;
-const Arrow = () => <div style={{ fontSize: 48, color: accent, textAlign: 'center', alignSelf: 'center' }}>→</div>;
-const Row = ({ n, title, text }: { n: string; title: string; text: string }) => <div style={{ display: 'grid', gridTemplateColumns: '58px 280px 1fr', gap: 24, padding: '21px 28px', borderBottom: `1px solid ${line}`, alignItems: 'center', fontSize: 32, lineHeight: 1.5 }}><span style={{ color: accent, fontWeight: 750 }}>{n}</span><strong>{title}</strong><span style={{ color: muted }}>{text}</span></div>;
+// Final DOM is the default: thumbnails, overview, print and exports never depend on animation.
+// Only the audience instance runs finite WAAPI effects; preview readiness can await them.
+const Motion = ({ children, style }: { children: ReactNode; style?: CSSProperties }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const active = useIsActivePage();
+  useEffect(() => {
+    if (!active || !ref.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const animations: Animation[] = [];
+    ref.current.querySelectorAll<SVGGeometryElement>('[data-draw]').forEach((node) => {
+      const length = node.getTotalLength();
+      animations.push(node.animate([{ strokeDasharray: `${length} ${length}`, strokeDashoffset: length }, { strokeDasharray: `${length} ${length}`, strokeDashoffset: 0 }], { duration: 560, easing: 'cubic-bezier(0,0,0.2,1)' }));
+    });
+    ref.current.querySelectorAll<HTMLElement | SVGElement>('[data-arrive]').forEach((node, index) => {
+      animations.push(node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: Math.min(index * 45, 180), easing: 'ease-out', fill: 'backwards' }));
+    });
+    return () => animations.forEach((animation) => animation.cancel());
+  }, [active]);
+  return <div ref={ref} style={style}>{children}</div>;
+};
+const Frame = ({ chapter, title, subtitle, children, source }: { chapter: string; title: string; subtitle?: string; children: ReactNode; source: string }) => <section style={{ width: '100%', height: '100%', boxSizing: 'border-box', position: 'relative', padding: '100px 120px', background: 'var(--osd-bg)', color: ink, fontFamily: 'var(--osd-font-body)' }}>
+  <div style={{ color: accent, fontWeight: 700, fontSize: 24, letterSpacing: 3, marginBottom: 18 }}>{chapter}</div>
+  <h1 style={{ fontFamily: 'var(--osd-font-display)', fontWeight: 800, fontSize: 68, lineHeight: 1.2, letterSpacing: -2, margin: 0 }}>{title}</h1>
+  {subtitle && <p style={{ fontSize: 30, lineHeight: 1.5, color: muted, margin: '16px 0 0' }}>{subtitle}</p>}
+  <div style={{ marginTop: 34 }}>{children}</div><Footer source={source} />
+</section>;
+const Tag = ({ children, warm = false }: { children: ReactNode; warm?: boolean }) => <span style={{ display: 'inline-block', background: warm ? '#f5e5d7' : mint, color: warm ? amber : accent, padding: '9px 18px', borderRadius: 999, fontSize: 24, fontWeight: 650 }}>{children}</span>;
+const Note = ({ children, warm = false }: { children: ReactNode; warm?: boolean }) => <div style={{ background: warm ? '#f5e5d7' : mint, borderRadius: 16, padding: '21px 28px', marginTop: 24, fontSize: 30, lineHeight: 1.5, color: warm ? amber : ink }}>{children}</div>;
+const Caption = ({ children }: { children: ReactNode }) => <div style={{ fontSize: 25, lineHeight: 1.5, color: muted }}>{children}</div>;
+const Reveal = ({ children, cue }: { children: ReactNode; cue: string }) => <Steps><div style={{ color: muted, fontSize: 24, marginTop: 14 }}>→ 下一步：{cue}</div><Step duration={220}>{children}</Step></Steps>;
+const Icon = ({ kind, size = 80, color = accent }: { kind: 'person' | 'ai' | 'book' | 'search' | 'pen' | 'tool' | 'target' | 'check' | 'clock' | 'data' | 'sound' | 'image' | 'spark' | 'flag' | 'water' | 'bolt'; size?: number; color?: string }) => <svg width={size} height={size} viewBox="0 0 100 100" fill="none" stroke={color} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  {kind === 'person' && <><circle cx="50" cy="27" r="15" /><path d="M18 90V78C18 42 82 42 82 78V90" /></>}
+  {kind === 'ai' && <><rect x="15" y="25" width="70" height="58" rx="16" /><path d="M50 25V10M40 10H60M35 64Q50 75 65 64" /><circle cx="35" cy="47" r="3" fill={color} /><circle cx="65" cy="47" r="3" fill={color} /></>}
+  {kind === 'book' && <><path d="M50 23C35 10 15 15 8 18V80C25 75 36 78 50 88C64 78 75 75 92 80V18C75 12 63 14 50 23V88" /><path d="M20 32L37 36M63 36L80 32M20 47L37 51M63 51L80 47" /></>}
+  {kind === 'search' && <><circle cx="42" cy="40" r="27" /><path d="M62 61L88 87M29 39H55M42 27V53" /></>}
+  {kind === 'pen' && <><path d="M18 81L24 59L68 15L85 32L41 76L18 81ZM60 23L77 40M24 59L41 76M15 92H87" /></>}
+  {kind === 'tool' && <><path d="M60 17A25 25 0 0 0 30 47L10 68A14 14 0 0 0 30 88L52 66A25 25 0 0 0 83 34L67 50L51 34Z" /></>}
+  {kind === 'target' && <><circle cx="48" cy="52" r="36" /><circle cx="48" cy="52" r="22" /><circle cx="48" cy="52" r="7" /><path d="M48 52L85 15M72 15H85V28" /></>}
+  {kind === 'check' && <><circle cx="50" cy="50" r="37" /><path d="M27 50L43 66L75 33" /></>}
+  {kind === 'clock' && <><circle cx="50" cy="54" r="33" /><path d="M50 34V54L68 64M38 10H62M50 10V20" /></>}
+  {kind === 'data' && <><ellipse cx="50" cy="22" rx="33" ry="12" /><path d="M17 22V76C17 93 83 93 83 76V22M17 49C17 66 83 66 83 49" /></>}
+  {kind === 'sound' && <><path d="M15 40H30L51 22V78L30 60H15ZM64 35Q80 50 64 65M77 23Q103 50 77 77" /></>}
+  {kind === 'image' && <><rect x="10" y="15" width="80" height="70" rx="9" /><circle cx="65" cy="35" r="8" /><path d="M12 72L37 47L58 65L72 52L90 71" /></>}
+  {kind === 'spark' && <><path d="M50 7L60 37L91 49L60 61L50 93L39 61L8 49L39 37ZM80 7V24M72 15H89" /></>}
+  {kind === 'flag' && <><path d="M20 91V12M20 15C46 0 55 36 82 19V59C54 77 45 43 20 58" /></>}
+  {kind === 'water' && <path d="M50 7C40 27 19 45 19 63A31 31 0 0 0 81 63C81 45 60 27 50 7ZM34 62Q33 75 46 79" />}
+  {kind === 'bolt' && <path d="M58 5L17 57H45L40 95L83 40H54Z" />}
+</svg>;
+const PersonNode = ({ ai = false, label }: { ai?: boolean; label: string }) => <div style={{ textAlign: 'center', width: 138 }}><div style={{ width: 116, height: 116, borderRadius: 58, background: ai ? mint : sand, display: 'grid', placeItems: 'center', margin: '0 auto 14px' }}><Icon kind={ai ? 'ai' : 'person'} size={76} color={ai ? accent : ink} /></div><strong style={{ fontSize: 30 }}>{label}</strong></div>;
+const SmallPoint = ({ icon, title, children }: { icon: Parameters<typeof Icon>[0]['kind']; title: string; children: ReactNode }) => <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}><Icon kind={icon} size={66} /><div><strong style={{ fontSize: 34 }}>{title}</strong><div style={{ fontSize: 28, lineHeight: 1.55, color: muted, marginTop: 8 }}>{children}</div></div></div>;
 
 const Cover: Page = () => <section style={{ width: '100%', height: '100%', boxSizing: 'border-box', padding: 120, position: 'relative', background: 'var(--osd-bg)', color: ink, fontFamily: 'var(--osd-font-body)' }}>
   <Tag>依 Eason 的閱讀筆記導讀 · 20 分鐘</Tag>
   <h1 style={{ fontFamily: 'var(--osd-font-display)', fontSize: 'var(--osd-size-hero)', lineHeight: 1.12, letterSpacing: -7, margin: '64px 0 24px', fontWeight: 850 }}>Co-existence<br /><span style={{ color: accent }}>導讀</span></h1>
-  <p style={{ fontSize: 42, lineHeight: 1.5, margin: 0 }}>AI 不斷變強，我們如何保有自己的價值？</p>
-  <div style={{ position: 'absolute', right: 120, top: 220, width: 600, display: 'grid', gap: 20 }}>
-    <Card n="01" title="我們還有什麼優勢？" style={{ padding: 24 }}>理解人與 AI 的能力邊界。</Card>
-    <Card n="02" title="如何讓優勢更大？" style={{ padding: 24 }}>理解 AI，也重新理解自己。</Card>
-    <Card n="03" title="AI 接下來往哪裡走？" style={{ padding: 24 }}>規模、推理與 Agent。</Card>
-  </div>
+  <p style={{ fontSize: 40, lineHeight: 1.5, margin: 0 }}>AI 不斷變強，我們如何保有自己的價值？</p>
+  <Motion style={{ position: 'absolute', right: 120, top: 230, width: 610 }}><svg width="610" height="370" viewBox="0 0 610 370" role="img" aria-label="人與AI共同連接三個問題：人的優勢、放大優勢、AI的發展">
+    <circle cx="305" cy="180" r="160" fill={mint} /><path data-draw="" d="M112 165Q305 10 498 165M112 165Q305 355 498 165" stroke={accent} strokeWidth="3" strokeDasharray="8 10" fill="none" />
+    <g data-arrive=""><circle cx="112" cy="120" r="32" fill="#d5bda1" /><path d="M57 235V220C57 156 167 156 167 220V235" fill={ink} /><text x="112" y="285" textAnchor="middle" fill={muted} fontSize="28">人</text></g>
+    <g data-arrive=""><rect x="453" y="100" width="90" height="83" rx="24" fill={cream} stroke={accent} strokeWidth="4" /><path d="M498 100V77M487 77H509M479 155Q498 171 517 155" stroke={accent} strokeWidth="4" fill="none" /><circle cx="481" cy="130" r="5" fill={accent} /><circle cx="515" cy="130" r="5" fill={accent} /><text x="498" y="285" textAnchor="middle" fill={muted} fontSize="28">AI</text></g>
+    <g data-arrive=""><circle cx="305" cy="180" r="72" fill={cream} stroke={line} strokeWidth="3" /><path d="M272 185L296 208L338 153" stroke={accent} strokeWidth="7" fill="none" /><text x="305" y="340" textAnchor="middle" fill={ink} fontSize="28">一起理解，主動選擇</text></g>
+  </svg>
+  <div style={{ fontSize: 30, lineHeight: 1.7, borderTop: `2px solid ${line}`, paddingTop: 20 }}><div><span style={{ color: accent }}>01</span>　我們還有什麼優勢？</div><div><span style={{ color: accent }}>02</span>　如何讓優勢更大？</div><div><span style={{ color: accent }}>03</span>　AI 接下來往哪裡走？</div></div></Motion>
   <Footer source="00 前言 · 書的三個問題；按 01–05 章節脈絡導讀" />
 </section>;
 
 const Forecast: Page = () => <Frame chapter="01 CO-EXISTENCE · 一場預測" title="進步比預期快，人仍能帶來價值" subtitle="筆記以數學奧林匹亞的預測失準，帶出與 AI 共存的問題。" source="notes/01-co-existence.md · 一場預測／現今的 AI 有多聰明">
-  <div style={{ display: 'grid', gridTemplateColumns: '1fr 100px 1fr', alignItems: 'center' }}>
-    <div style={{ ...box, padding: 40 }}><Tag>2022 年專家預測</Tag><div style={{ fontSize: 110, fontWeight: 800, color: muted, marginTop: 20 }}>2035</div><div style={{ fontSize: 32, color: muted }}>獲金牌年份的預測中位數</div></div><Arrow />
-    <div style={{ ...box, padding: 40, background: mint }}><Tag>筆記記錄的結果</Tag><div style={{ fontSize: 110, fontWeight: 800, color: accent, marginTop: 20 }}>2025</div><div style={{ fontSize: 32 }}>Google、OpenAI 模型達金牌表現</div></div>
-  </div>
-  <Note>AI 尚未全面超越人類；即使更強，也可能讓我們產出更多價值。</Note>
-  <p style={{ fontSize: 24, color: muted, marginTop: 20 }}>年份與研究敘述依閱讀筆記引述，本簡報未另行查證原始研究。</p>
+  <Motion><svg width="1680" height="315" viewBox="0 0 1680 315" role="img" aria-label="數學奧林匹亞金牌表現：預測2035年，筆記記錄2025年達成；年份為筆記引述">
+    <path data-draw="" d="M100 235H1570" stroke={line} strokeWidth="7" fill="none" /><path data-draw="" d="M100 235H760" stroke={accent} strokeWidth="7" fill="none" />
+    <circle cx="100" cy="235" r="12" fill={ink} /><text x="100" y="293" fill={muted} fontSize="28">2022 專家預測</text>
+    <g data-arrive=""><circle cx="760" cy="235" r="18" fill={accent} /><text x="760" y="135" textAnchor="middle" fill={accent} fontSize="106" fontWeight="800">2025</text><text x="760" y="184" textAnchor="middle" fill={ink} fontSize="30">模型達金牌表現</text><path d="M730 11L750 54L784 11M736 42H778L785 83L757 101L729 83Z" transform="translate(-180 20)" fill={sand} stroke={amber} strokeWidth="3" /></g>
+    <g data-arrive=""><circle cx="1460" cy="235" r="15" fill={cream} stroke={muted} strokeWidth="4" /><text x="1460" y="135" textAnchor="middle" fill={muted} fontSize="106" fontWeight="800">2035</text><text x="1460" y="184" textAnchor="middle" fill={muted} fontSize="30">原預測的中位數</text></g>
+  </svg></Motion>
+  <Note>AI 尚未全面超越人類；即使更強，也可能讓我們產出更多價值。</Note><div style={{ marginTop: 18 }}><Caption>時間線為概念排版；年份與研究依閱讀筆記引述，未另行查證。</Caption></div>
 </Frame>;
 
 const Boundary: Page = () => <Frame chapter="01 CO-EXISTENCE · 鋸齒狀能力邊界" title="人類覺得難，不代表 AI 也覺得難" subtitle="能力不是平滑的圓；不同領域的進步，也不同步。" source="notes/01-co-existence.md · 鋸齒狀能力邊界／兩個陷阱">
-  <div style={{ display: 'grid', gridTemplateColumns: '850px 1fr', gap: 60 }}>
-    <svg width="850" height="455" viewBox="0 0 850 455" role="img" aria-label="鋸齒狀任務地圖：距中心越遠對人類越難，AI能力邊界不規則">
-      <circle cx="420" cy="215" r="80" fill="none" stroke={line} strokeWidth="2" /><circle cx="420" cy="215" r="145" fill="none" stroke={line} strokeWidth="2" /><circle cx="420" cy="215" r="205" fill="none" stroke={line} strokeWidth="2" />
-      <path d="M420 15L465 125L610 45L550 185L690 215L540 265L600 380L450 300L420 420L365 295L210 365L280 245L150 215L310 165L235 60L380 115Z" fill={mint} fillOpacity="0.85" stroke={accent} strokeWidth="5" />
-      <circle cx="420" cy="215" r="7" fill={ink} /><text x="420" y="255" textAnchor="middle" fill={ink} fontSize="30">任務地圖</text><text x="50" y="447" fill={muted} fontSize="24">概念示意：距中心越遠＝對人類越難；綠色＝AI 可勝任範圍</text>
-    </svg>
-    <div style={{ display: 'grid', gap: 24 }}>
-      <Card title="過度自信" style={{ padding: 28 }}>認為 AI 無所不能，<br />無條件信任它。</Card>
-      <Card title="演算法厭惡" style={{ padding: 28 }}>一次失敗，就否定<br />整個領域的可能性。</Card>
-    </div>
-  </div>
-  <p style={{ fontSize: 32, color: accent, marginTop: 24, fontWeight: 650 }}>參差不齊的能力，正是人與 AI 互相補足的機會。</p>
+  <Motion style={{ display: 'grid', gridTemplateColumns: '950px 1fr', gap: 40 }}><svg width="950" height="460" viewBox="0 0 950 460" role="img" aria-label="鋸齒狀任務地圖，距中心越遠對人越難，AI可勝任範圍不規則；概念示意非測量">
+    <circle cx="445" cy="220" r="78" fill="none" stroke={line} strokeWidth="2" /><circle cx="445" cy="220" r="145" fill="none" stroke={line} strokeWidth="2" /><circle cx="445" cy="220" r="200" fill="none" stroke={line} strokeWidth="2" />
+    <path data-draw="" d="M445 20L490 130L635 50L575 190L715 220L565 270L625 385L475 305L445 420L390 300L235 370L305 250L175 220L335 170L260 65L405 120Z" fill={mint} fillOpacity="0.85" stroke={accent} strokeWidth="5" />
+    <path d="M445 220L635 50M445 220L235 370M445 220L175 220" stroke={line} strokeWidth="2" strokeDasharray="5 9" /><circle cx="445" cy="220" r="8" fill={ink} />
+    <g data-arrive=""><circle cx="635" cy="50" r="10" fill={accent} /><circle cx="235" cy="370" r="10" fill={accent} /><circle cx="175" cy="220" r="10" fill={accent} /><text x="445" y="260" textAnchor="middle" fill={ink} fontSize="29">任務地圖</text><text x="735" y="225" fill={accent} fontSize="27">AI 邊界</text><text x="445" y="457" textAnchor="middle" fill={muted} fontSize="24">概念示意，非實測；距中心越遠，對人類越難</text></g>
+  </svg><div style={{ paddingTop: 10 }}><SmallPoint icon="spark" title="過度自信">認為無所不能，無條件信任。</SmallPoint><div style={{ height: 32 }} /><SmallPoint icon="target" title="演算法厭惡">一次失敗，否定整個領域。</SmallPoint><p style={{ fontSize: 32, lineHeight: 1.5, color: accent, marginTop: 42 }}>參差不齊的能力，<br />也是互相補足的機會。</p></div></Motion>
 </Frame>;
 
+const UseCase = ({ kind, title, text }: { kind: 'book' | 'search' | 'pen'; title: string; text: ReactNode }) => <div style={{ textAlign: 'center', padding: '0 28px' }}><div data-arrive="" style={{ width: 200, height: 200, borderRadius: 100, background: mint, display: 'grid', placeItems: 'center', margin: '0 auto 24px' }}><Icon kind={kind} size={120} /></div><h2 style={{ fontSize: 40, margin: '0 0 14px' }}>{title}</h2><div style={{ fontSize: 30, lineHeight: 1.55, color: muted }}>{text}</div></div>;
 const Scale: Page = () => <Frame chapter="02 SCALE · 使用者與用途的規模" title="AI 的影響，早已超出寫程式" subtitle="筆記從普及速度，談到大量日常使用及其正反兩面。" source="notes/02-scale.md · 使用者與用途的規模化成長">
-  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 32 }}>
-    <Card n="實用指導" title="教我怎麼做"><div style={{ color: accent, fontSize: 76, lineHeight: 1.2, marginBottom: 26 }}>？→！</div>教學、操作建議、<br />個人化推薦。</Card>
-    <Card n="資訊搜尋" title="幫我找資料"><div style={{ color: accent, fontSize: 76, lineHeight: 1.2, marginBottom: 26 }}>◎</div>以對話方式尋找、<br />理解資訊。</Card>
-    <Card n="文字寫作" title="一起把話說好"><div style={{ color: accent, fontSize: 76, lineHeight: 1.2, marginBottom: 26 }}>Aa</div>草擬、編輯、翻譯，<br />公務與私人文件。</Card>
-  </div>
+  <Motion style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 50 }}><UseCase kind="book" title="實用指導" text={<>教學、操作建議、<br />個人化推薦。</>} /><UseCase kind="search" title="資訊搜尋" text={<>以對話尋找、<br />理解資訊。</>} /><UseCase kind="pen" title="文字寫作" text={<>草擬、編輯、翻譯，<br />公務與私人文件。</>} /></Motion>
   <Note>同一種能力，既能協助創作，也能被用來抄襲；既能陪伴，也可能削弱人際互動。</Note>
 </Frame>;
 
-const Reasoning: Page = () => <Frame chapter="02 SCALE · 模型的規模與代價" title="從回答問題，走向執行任務" subtitle="能力的擴張，不只來自更大的模型，也來自推理與工具環境。" source="notes/02-scale.md · 模型規模／AI Agent／Harness／資源代價">
-  <div style={{ display: 'grid', gridTemplateColumns: '1fr 64px 1fr 64px 1fr', alignItems: 'stretch' }}>
-    <Card n="規模擴張" title="更多資料與運算">更大的訓練規模，<br />也面臨成本與資料限制。</Card><Arrow />
-    <Card n="推理模型" title="回答前先規劃">投入推理時間，<br />考慮步驟與不同方案。</Card><Arrow />
-    <Card n="Agent ＋ Harness" title="規劃、用工具、執行">Agent 接目標；Harness<br />提供工具與執行環境。</Card>
-  </div>
-  <Note>能力要看實際任務，不能只看 Benchmark；想更久，也不保證解得出來。</Note>
-  <div style={{ display: 'flex', gap: 32, alignItems: 'center', marginTop: 28, color: muted, fontSize: 30 }}><Tag warm>規模的另一面</Tag><span>電力、冷卻用水與運行成本；價格下降，也可能刺激更多需求。</span></div>
+const Reasoning: Page = () => <Frame chapter="02 SCALE · 模型的規模與代價" title="從回答問題，走向執行任務" subtitle="更大模型 → 更多推理 → Agent 與工具環境；想更久也不保證解得出來。" source="notes/02-scale.md · 模型規模／AI Agent／Harness／資源代價">
+  <Motion style={{ display: 'grid', gridTemplateColumns: '490px 1fr', gap: 50 }}><div style={{ paddingTop: 18 }}><SmallPoint icon="data" title="規模擴張">更多資料與運算，也遇到限制。</SmallPoint><div style={{ height: 34 }} /><SmallPoint icon="spark" title="回答前先規劃">考慮步驟與不同方案。</SmallPoint><p style={{ fontSize: 28, lineHeight: 1.5, color: muted, marginTop: 30 }}>能力要看實際任務，<br />不能只看 Benchmark。</p></div>
+  <svg width="1090" height="360" viewBox="0 0 1090 360" role="img" aria-label="Agent接目標，透過Harness中的搜尋、程式與工具，規劃執行並觀察結果">
+    <rect x="180" y="10" width="880" height="335" rx="36" fill={mint} /><text x="220" y="52" fill={accent} fontSize="27">Harness：工具與執行環境</text>
+    <path data-draw="" d="M430 140C540 35 750 35 850 140M850 235C740 290 540 290 430 235" fill="none" stroke={accent} strokeWidth="4" /><path d="M830 135L854 143L853 119M451 239L427 231L429 254" stroke={accent} strokeWidth="4" fill="none" />
+    <g data-arrive=""><rect x="10" y="143" width="230" height="90" rx="20" fill={cream} stroke={line} strokeWidth="2" /><text x="125" y="199" textAnchor="middle" fill={ink} fontSize="32">任務目標</text><path d="M240 188H332" stroke={accent} strokeWidth="4" /><path d="M320 178L334 188L320 198" stroke={accent} strokeWidth="4" fill="none" /></g>
+    <g data-arrive=""><circle cx="430" cy="188" r="84" fill={cream} stroke={accent} strokeWidth="3" /><text x="430" y="183" textAnchor="middle" fill={ink} fontSize="38" fontWeight="750">Agent</text><text x="430" y="222" textAnchor="middle" fill={muted} fontSize="25">規劃・執行</text></g>
+    <g data-arrive=""><rect x="748" y="115" width="220" height="143" rx="24" fill={cream} stroke={line} strokeWidth="2" /><text x="858" y="162" textAnchor="middle" fill={ink} fontSize="30">搜尋・程式</text><text x="858" y="207" textAnchor="middle" fill={ink} fontSize="30">外部工具</text><text x="630" y="103" textAnchor="middle" fill={accent} fontSize="25">使用工具</text><text x="640" y="324" textAnchor="middle" fill={accent} fontSize="25">觀察結果，再調整</text></g>
+  </svg></Motion>
+  <Reveal cue="規模的另一面"><Note warm><span style={{ display: 'inline-flex', alignItems: 'center', gap: 18, marginRight: 28 }}><Icon kind="bolt" size={38} color={amber} /><Icon kind="water" size={38} color={amber} /></span>電力、冷卻用水與成本；價格下降，也可能刺激更多需求。</Note></Reveal>
 </Frame>;
 
 const Training: Page = () => <Frame chapter="03 HOW TO THINK LIKE AN AI · 語言模型怎麼建立" title="從文字片段，到會扮演助理的模型" subtitle="Token（詞元）是小片段，不一定剛好是一個字或一個單字。" source="notes/03-how-to-think-like-an-ai.md · Token／預訓練／後訓練／多模態">
-  <div style={{ display: 'grid', gridTemplateColumns: '1fr 64px 1fr 64px 1fr' }}>
-    <Card n="Token 化" title="語言轉成數字"><div style={{ display: 'flex', gap: 10, marginBottom: 28 }}><Tag>文字</Tag><Tag>片段</Tag><Tag>…</Tag></div>拆成片段與編號，<br />才能進行數學運算。</Card><Arrow />
-    <Card n="預訓練" title="學習片段間的關係"><div style={{ fontSize: 48, color: accent, marginBottom: 24 }}>模式 → 預測</div>預測下一個 Token，<br />形成「基礎模型」。</Card><Arrow />
-    <Card n="後訓練" title="學會助理這個角色"><div style={{ fontSize: 48, color: accent, marginBottom: 24 }}>回饋 → 調整</div>透過回覆評比等方法，<br />更傾向給出合適回答。</Card>
-  </div>
-  <Note>多模態：圖片、聲音也能轉成可處理的片段，讓模型看、聽與生成。</Note>
+  <Motion><svg width="1680" height="345" viewBox="0 0 1680 345" role="img" aria-label="文字切成詞元與編號，預訓練學模式，再經回饋後訓練成為助理">
+    <path data-draw="" d="M355 155H615M1025 155H1280" stroke={accent} strokeWidth="4" fill="none" /><path d="M595 145L615 155L595 165M1260 145L1280 155L1260 165" stroke={accent} strokeWidth="4" fill="none" />
+    <g data-arrive=""><rect x="10" y="60" width="345" height="195" rx="25" fill={mint} /><text x="182" y="105" textAnchor="middle" fill={accent} fontSize="28">Token 化</text><rect x="35" y="132" width="86" height="66" rx="10" fill={cream} /><rect x="138" y="132" width="86" height="66" rx="10" fill={cream} /><rect x="241" y="132" width="86" height="66" rx="10" fill={cream} /><text x="78" y="176" textAnchor="middle" fill={ink} fontSize="28">文字</text><text x="181" y="176" textAnchor="middle" fill={ink} fontSize="28">片段</text><text x="284" y="176" textAnchor="middle" fill={ink} fontSize="28">…</text><text x="182" y="237" textAnchor="middle" fill={muted} fontSize="24">轉成編號，進行運算</text></g>
+    <g data-arrive=""><rect x="615" y="60" width="410" height="195" rx="25" fill={mint} /><path data-draw="" d="M680 128L795 105L930 145L790 210L680 128L930 145M795 105L790 210" fill="none" stroke={accent} strokeWidth="3" /><circle cx="680" cy="128" r="11" fill={accent} /><circle cx="795" cy="105" r="11" fill={accent} /><circle cx="930" cy="145" r="11" fill={accent} /><circle cx="790" cy="210" r="11" fill={accent} /><text x="820" y="38" textAnchor="middle" fill={ink} fontSize="32" fontWeight="750">預訓練</text><text x="820" y="299" textAnchor="middle" fill={muted} fontSize="28">學習關係・預測下一詞元</text></g>
+    <g data-arrive=""><rect x="1280" y="60" width="380" height="195" rx="25" fill={cream} stroke={accent} strokeWidth="3" /><rect x="1418" y="95" width="105" height="86" rx="22" fill={mint} stroke={accent} strokeWidth="3" /><circle cx="1447" cy="126" r="5" fill={accent} /><circle cx="1494" cy="126" r="5" fill={accent} /><path d="M1448 152Q1470 169 1492 152M1470 95V78" stroke={accent} strokeWidth="3" fill="none" /><text x="1470" y="228" textAnchor="middle" fill={ink} fontSize="28">回覆評比 → 調整行為</text><text x="1470" y="38" textAnchor="middle" fill={ink} fontSize="32" fontWeight="750">後訓練</text><text x="1470" y="299" textAnchor="middle" fill={muted} fontSize="28">學會扮演助理</text></g>
+  </svg></Motion>
+  <Reveal cue="不只文字：圖片與聲音"><Note><span style={{ display: 'inline-flex', alignItems: 'center', gap: 20, marginRight: 24 }}><Icon kind="image" size={42} /><Icon kind="sound" size={42} /></span>多模態：圖片、聲音也能轉成模型可處理的片段。</Note></Reveal>
 </Frame>;
 
 const Prediction: Page = () => <Frame chapter="03 HOW TO THINK LIKE AN AI · 語言模型如何思考" title="每一步，都在預測下一個 Token" subtitle="提示詞改變預測分布；溫度改變採樣的隨機性。兩者是不同的事。" source="notes/03-how-to-think-like-an-ai.md · 冰淇淋範例／溫度／逐 Token 生成">
-  <div style={{ ...box, padding: 36, display: 'grid', gridTemplateColumns: '1fr 80px 540px', alignItems: 'center' }}>
-    <div><Tag>筆記中的假設例子</Tag><p style={{ fontSize: 44, lineHeight: 1.5, marginBottom: 12 }}>「好吃的冰淇淋口味，<br />那就是……」</p></div><Arrow />
-    <div style={{ display: 'grid', gap: 20 }}><div style={{ background: mint, borderRadius: 12, padding: '22px 28px', fontSize: 36 }}>香草　<span style={{ color: muted }}>可能的下一詞</span></div><div style={{ background: '#eee5d9', borderRadius: 12, padding: '22px 28px', fontSize: 36 }}>巧克力　<span style={{ color: muted }}>另一種可能</span></div></div>
-  </div>
-  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 32, marginTop: 30 }}><Card title="換一種問法" style={{ padding: 26 }}>「好吃」改成「令人驚艷」，預測也會變。</Card><Card title="調整溫度" style={{ padding: 26 }}>較高時，低機率輸出更有機會被選中。</Card></div>
+  <Motion style={{ display: 'grid', gridTemplateColumns: '470px 1fr', gap: 24, alignItems: 'center' }}><div><Tag>筆記中的假設例子</Tag><p style={{ fontSize: 39, lineHeight: 1.6 }}>「好吃的冰淇淋口味，<br />那就是……」</p><Caption>不表示唯一正解，也不是實測機率。</Caption></div><svg width="1150" height="335" viewBox="0 0 1150 335" role="img" aria-label="甜筒代表冰淇淋提示詞，分支可能接香草或巧克力，再繼續生成下一個詞元">
+    <path data-draw="" d="M330 175C470 175 470 75 580 75M330 175C470 175 470 260 580 260M860 75H1080M860 260H1080" stroke={accent} strokeWidth="4" fill="none" />
+    <g data-arrive=""><path d="M180 165L255 315L330 165Z" fill={sand} stroke={amber} strokeWidth="3" /><path d="M205 210L289 235M225 255L309 185M202 185L285 270" stroke="#c6a985" strokeWidth="3" /><circle cx="213" cy="126" r="50" fill="#f2e6c9" stroke={amber} strokeWidth="3" /><circle cx="285" cy="126" r="50" fill="#e7d4b6" stroke={amber} strokeWidth="3" /><circle cx="251" cy="74" r="49" fill={cream} stroke={amber} strokeWidth="3" /></g>
+    <g data-arrive=""><rect x="580" y="30" width="280" height="90" rx="45" fill={mint} /><text x="720" y="88" textAnchor="middle" fill={ink} fontSize="36">香草</text><rect x="580" y="215" width="280" height="90" rx="45" fill={sand} /><text x="720" y="273" textAnchor="middle" fill={ink} fontSize="36">巧克力</text><text x="980" y="66" fill={muted} fontSize="30">下一詞元…</text><text x="980" y="251" fill={muted} fontSize="30">下一詞元…</text></g>
+  </svg></Motion>
+  <Reveal cue="問法與溫度，改變不同的事"><Note>「好吃」換成「令人驚艷」會改變分布；提高溫度，讓低機率輸出更有機會被選中。</Note></Reveal>
 </Frame>;
 
+const ErrorPanel = ({ kind, title, quote, detail }: { kind: 'hallucination' | 'sycophancy'; title: string; quote: string; detail: string }) => <div style={{ ...box, padding: 30 }}><h2 style={{ margin: '0 0 18px', fontSize: 38 }}>{title}</h2><div data-arrive="" style={{ background: mint, borderRadius: '25px 25px 25px 5px', padding: '24px 26px', fontSize: 34, lineHeight: 1.5, minHeight: 104 }}>{quote}</div><div style={{ display: 'flex', alignItems: 'center', gap: 24, marginTop: 24 }}><Icon kind={kind === 'hallucination' ? 'search' : 'check'} size={72} color={amber} /><div style={{ fontSize: 30, lineHeight: 1.55, color: muted }}>{detail}</div></div></div>;
 const Errors: Page = () => <Frame chapter="03 HOW TO THINK LIKE AN AI · 理解它如何犯錯" title="流暢的回答，可能有幻覺或諂媚" subtitle="AI 的思考模式與我們不同；它不是一個人，也正在扮演一個角色。" source="notes/03-how-to-think-like-an-ai.md · 幻覺／諂媚／理解 AI 心智">
-  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 36 }}>
-    <Card n="幻覺" title="可信，不代表正確" style={{ minHeight: 310 }}><p style={{ fontSize: 40, color: amber, margin: '12px 0 24px' }}>預測內容 ≠ 逐一查證</p>模型依統計模式與上下文生成，<br />可能產生不正確的內容。</Card>
-    <Card n="諂媚" title="肯定，不代表合理" style={{ minHeight: 310 }}><p style={{ fontSize: 40, color: amber, margin: '12px 0 24px' }}>「真是大膽又有創意！」</p>迎合可能與後訓練的回饋有關，<br />不一定真的支持你的想法。</Card>
-  </div>
+  <Motion style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 36 }}><ErrorPanel kind="hallucination" title="幻覺：可信，不代表正確" quote="說得完整，也可能生成不存在的內容。" detail="預測內容 ≠ 逐一查證。" /><ErrorPanel kind="sycophancy" title="諂媚：肯定，不代表合理" quote="「真是大膽又有創意！」" detail="迎合可能與後訓練回饋有關。" /></Motion>
   <Note>搜尋、核對來源與適用的推理，能降低部分錯誤；仍需要人辨識不可靠回應。</Note>
 </Frame>;
 
 const Context: Page = () => <Frame chapter="03 HOW TO THINK LIKE AN AI · 上下文視窗" title="它能處理的資訊範圍，是有限的" subtitle="把上下文視窗理解成「短期記憶」，有助於建立合作方式。" source="notes/03-how-to-think-like-an-ai.md · Context Window">
-  <div style={{ ...box, padding: 38 }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 26, marginBottom: 34 }}><Tag warm>較早的訊息</Tag><span style={{ fontSize: 42, color: muted }}>…</span><div style={{ flex: 1, border: `3px dashed ${accent}`, padding: 32, display: 'flex', justifyContent: 'space-around', borderRadius: 20 }}><Tag>目前需求</Tag><Tag>提供的資料</Tag><Tag>先前的回答</Tag></div></div>
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 36 }}><div style={{ fontSize: 34, lineHeight: 1.6 }}><strong>容量有限</strong><br /><span style={{ color: muted }}>長對話與跨對話，<br />別假設內容全保留。</span></div><div style={{ fontSize: 34, lineHeight: 1.6 }}><strong>資訊不足</strong><br /><span style={{ color: muted }}>缺少必要背景，<br />可能增加幻覺。</span></div><div style={{ fontSize: 34, lineHeight: 1.6 }}><strong>錯誤也會留下</strong><br /><span style={{ color: muted }}>沿用先前假設，<br />可能越答越固執。</span></div></div>
-  </div>
+  <Motion><svg width="1680" height="325" viewBox="0 0 1680 325" role="img" aria-label="訊息穿過有限的上下文視窗，較早訊息不一定完整保留，視窗中包含需求資料和回答">
+    <path data-draw="" d="M70 150H1585" stroke={line} strokeWidth="5" fill="none" /><rect x="485" y="25" width="1090" height="245" rx="30" fill={mint} fillOpacity="0.7" stroke={accent} strokeWidth="3" strokeDasharray="10 9" /><text x="1025" y="313" textAnchor="middle" fill={accent} fontSize="28">一次能處理的資訊範圍</text>
+    <g data-arrive="" opacity="0.42"><rect x="40" y="95" width="270" height="110" rx="20" fill={sand} stroke={muted} strokeWidth="2" /><text x="175" y="162" textAnchor="middle" fill={muted} fontSize="32">較早的訊息</text></g><text x="362" y="166" fill={muted} fontSize="44">…</text>
+    <g data-arrive=""><rect x="540" y="95" width="280" height="110" rx="20" fill={cream} /><text x="680" y="162" textAnchor="middle" fill={ink} fontSize="34">目前需求</text><rect x="880" y="95" width="280" height="110" rx="20" fill={cream} /><text x="1020" y="162" textAnchor="middle" fill={ink} fontSize="34">提供的資料</text><rect x="1220" y="95" width="280" height="110" rx="20" fill={cream} /><text x="1360" y="162" textAnchor="middle" fill={ink} fontSize="34">先前的回答</text></g>
+  </svg></Motion>
+  <Reveal cue="記憶有限，也會沿用錯誤"><Note>長對話與跨對話，別假設內容全保留；缺資料可能增加幻覺，舊假設也可能讓它固執。</Note></Reveal>
 </Frame>;
 
+const DeskPiece = ({ icon, title, children }: { icon: Parameters<typeof Icon>[0]['kind']; title: string; children: ReactNode }) => <div data-arrive="" style={{ ...box, padding: 28, width: 310, boxSizing: 'border-box', textAlign: 'center' }}><Icon kind={icon} size={78} /><h2 style={{ fontSize: 34, margin: '16px 0 10px' }}>{title}</h2><div style={{ fontSize: 27, lineHeight: 1.55, color: muted }}>{children}</div></div>;
 const ContextEngineering: Page = () => <Frame chapter="04 HOW TO WORK WITH AI · 讓 AI 完成任務" title="從提示詞工程，走向上下文工程" subtitle="重點從「怎麼措辭」，轉為「給什麼資訊、把需求說多清楚」。" source="notes/04-how-to-work-with-ai.md · 提示詞工程／上下文工程">
-  <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 1fr', alignItems: 'stretch' }}>
-    <Card n="提示詞工程" title="尋找有效的問法"><p style={{ fontSize: 36, color: ink, margin: '8px 0 24px' }}>「請逐步思考」</p>部分技巧已被整合進模型訓練，<br />不必只追逐提示詞秘訣。</Card><Arrow />
-    <Card n="上下文工程" title="提供完成工作所需的背景" style={{ background: mint }}><p style={{ fontSize: 36, color: ink, margin: '8px 0 24px' }}>資料 ＋ 需求 ＋ 限制 ＋ 輸出</p>讓 AI 知道要解決什麼，<br />也知道你手上有哪些資訊。</Card>
-  </div>
-  <Note warm>只說「設計活動網頁／改善規格」，容易得到套用既有模式的 AI Slop。</Note>
-  <p style={{ fontSize: 26, color: muted, marginTop: 18 }}>AI Slop：看似完整、產量很大，卻缺乏品質或真正用途的內容。</p>
+  <Motion style={{ position: 'relative', height: 360, display: 'flex', alignItems: 'center', gap: 22, justifyContent: 'space-between' }}><div style={{ width: 240 }}><Icon kind="pen" size={88} /><p style={{ fontSize: 32, lineHeight: 1.5 }}>「請逐步思考」</p><Caption>不只尋找神奇問法</Caption></div><div style={{ fontSize: 45, color: accent }}>→</div><DeskPiece icon="data" title="資料">手上的資訊<br />與可靠來源</DeskPiece><DeskPiece icon="target" title="需求">要解決什麼<br />給誰使用</DeskPiece><DeskPiece icon="flag" title="限制與輸出">不能做什麼<br />完成應有的樣子</DeskPiece></Motion>
+  <Note warm>只說「設計活動網頁／改善規格」，容易得到套用既有模式、缺乏真正用途的 AI Slop。</Note>
 </Frame>;
 
+const ModeDiagram = ({ kind }: { kind: 'centaur' | 'cyborg' | 'conjurer' }) => <svg width="480" height="190" viewBox="0 0 480 190" role="img" aria-label={kind === 'centaur' ? '半人馬式：AI提供一段產出交給人整合' : kind === 'cyborg' ? '賽博格式：人與AI在工作中反覆交換' : '召喚者式：人定義並監督多個AI Agent'}>
+  <circle cx="80" cy="95" r="55" fill={sand} /><circle cx="80" cy="76" r="15" fill={ink} /><path d="M52 128V119C52 93 108 93 108 119V128" fill={ink} />
+  {kind === 'centaur' && <><path data-draw="" d="M143 95H337" stroke={accent} strokeWidth="5" /><path d="M320 83L340 95L320 107" stroke={accent} strokeWidth="4" fill="none" /><rect x="345" y="40" width="110" height="110" rx="30" fill={mint} /><text x="400" y="112" textAnchor="middle" fill={accent} fontSize="38">AI</text></>}
+  {kind === 'cyborg' && <><path data-draw="" d="M143 72C210 10 280 10 337 72M337 117C270 178 210 178 143 117" stroke={accent} strokeWidth="4" fill="none" /><path d="M317 65L340 75L338 51M163 125L140 115L142 139" stroke={accent} strokeWidth="4" fill="none" /><rect x="345" y="40" width="110" height="110" rx="30" fill={mint} /><text x="400" y="112" textAnchor="middle" fill={accent} fontSize="38">AI</text></>}
+  {kind === 'conjurer' && <><path data-draw="" d="M143 95H240M240 95V40H342M240 95V150H342" stroke={accent} strokeWidth="4" fill="none" /><rect x="345" y="5" width="110" height="70" rx="20" fill={mint} /><rect x="345" y="115" width="110" height="70" rx="20" fill={mint} /><text x="400" y="51" textAnchor="middle" fill={accent} fontSize="30">AI</text><text x="400" y="161" textAnchor="middle" fill={accent} fontSize="30">AI</text></>}
+</svg>;
+const Mode = ({ n, title, kind, children }: { n: string; title: string; kind: 'centaur' | 'cyborg' | 'conjurer'; children: ReactNode }) => <div><Tag>{n}</Tag><ModeDiagram kind={kind} /><h2 style={{ fontSize: 36, margin: '8px 0 16px' }}>{title}</h2><div style={{ color: muted, fontSize: 30, lineHeight: 1.6 }}>{children}</div></div>;
 const Modes: Page = () => <Frame chapter="04 HOW TO WORK WITH AI · 三種協作方式" title="從明確分工，到交織，再到委派" subtitle="三種不同的工作關係；差別在於人如何參與工作迴圈。" source="notes/04-how-to-work-with-ai.md · Centaur／Cyborg／Conjurer Work">
-  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 32 }}>
-    <Card n="Centaur · 半人馬式" title="人和 AI 各做一段"><div style={{ fontSize: 52, color: accent, marginBottom: 26 }}>人 ─ AI</div>AI 提供研究資料，<br />人整合成報告。</Card>
-    <Card n="Cyborg · 賽博格式" title="雙方的產出交織"><div style={{ fontSize: 52, color: accent, marginBottom: 26 }}>人 ⇄ AI</div>報告寫到一半，<br />請 AI 檢查一個段落。</Card>
-    <Card n="Conjurer · 召喚者式" title="定義、指派與監督"><div style={{ fontSize: 52, color: accent, marginBottom: 26 }}>人 → AI＋AI</div>分派多個 Agent 執行，<br />人不直接加入工作迴圈。</Card>
-  </div>
+  <Motion style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 70 }}><Mode n="Centaur · 半人馬式" kind="centaur" title="人和 AI 各做一段">AI 提供研究資料，<br />人整合成報告。</Mode><Mode n="Cyborg · 賽博格式" kind="cyborg" title="雙方的產出交織">報告寫到一半，<br />請 AI 檢查一個段落。</Mode><Mode n="Conjurer · 召喚者式" kind="conjurer" title="定義、指派與監督">分派多個 Agent 執行，<br />人不直接加入工作迴圈。</Mode></Motion>
 </Frame>;
 
+const BriefRow = ({ n, icon, title, text }: { n: string; icon: Parameters<typeof Icon>[0]['kind']; title: string; text: string }) => <div data-arrive="" style={{ display: 'grid', gridTemplateColumns: '55px 68px 340px 1fr', alignItems: 'center', gap: 24, height: 86, borderBottom: `1px solid ${line}` }}><span style={{ color: accent, fontSize: 26, fontWeight: 750 }}>{n}</span><Icon kind={icon} size={48} /><strong style={{ fontSize: 32 }}>{title}</strong><span style={{ fontSize: 30, color: muted }}>{text}</span></div>;
 const Delegation: Page = () => <Frame chapter="04 HOW TO WORK WITH AI · 召喚者的五個要點" title="不直接動手，仍然要把工作定義清楚" subtitle="委派者的能力依然重要：AI Agent 不會讓管理工作消失。" source="notes/04-how-to-work-with-ai.md · Conjurer Work 五個要點">
-  <div style={{ ...box, padding: '8px 14px' }}>
-    <Row n="01" title="目標與上下文" text="任務要達成什麼？背後的背景是什麼？" />
-    <Row n="02" title="可修改的範圍" text="哪些部分被允許修改？哪些不應碰觸？" />
-    <Row n="03" title="完成時的樣子" text="做到什麼樣子，才符合預期？" />
-    <Row n="04" title="成果與相關資訊" text="必須交付什麼？我有哪些資料能提供？" />
-    <Row n="05" title="完成前的檢查" text="宣告完成之前，必須做哪些檢查？" />
-  </div>
+  <Motion style={{ ...box, padding: '8px 34px', position: 'relative' }}><div style={{ position: 'absolute', top: -20, left: 700, width: 240, height: 24, borderRadius: 12, background: line }} /><BriefRow n="01" icon="target" title="目標與上下文" text="任務要達成什麼？背後的背景是什麼？" /><BriefRow n="02" icon="flag" title="可修改的範圍" text="哪些部分被允許修改？哪些不應碰觸？" /><BriefRow n="03" icon="image" title="完成時的樣子" text="做到什麼樣子，才符合預期？" /><BriefRow n="04" icon="data" title="成果與相關資訊" text="必須交付什麼？我有哪些資料能提供？" /><BriefRow n="05" icon="check" title="完成前的檢查" text="宣告完成之前，必須做哪些檢查？" /></Motion>
 </Frame>;
 
+const Metric = ({ icon, title, text }: { icon: Parameters<typeof Icon>[0]['kind']; title: string; text: string }) => <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}><div data-arrive="" style={{ width: 112, height: 112, background: mint, borderRadius: 56, display: 'grid', placeItems: 'center', flexShrink: 0 }}><Icon kind={icon} size={70} /></div><div><strong style={{ fontSize: 34 }}>{title}</strong><p style={{ fontSize: 28, color: muted, margin: '10px 0 0' }}>{text}</p></div></div>;
 const Efficiency: Page = () => <Frame chapter="04 HOW TO WORK WITH AI · 效益與迭代" title="交給 AI，一定比較划算嗎？" subtitle="把成功機率與評估時間一起算進去，再決定是否委派。" source="notes/04-how-to-work-with-ai.md · 三個效益指標／四個委派要點">
-  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 30 }}><Card n="比較基準" title="自己做要多久？" style={{ padding: 28 }}>親自完成任務的時間。</Card><Card n="成功機率" title="AI 多常做得對？" style={{ padding: 28 }}>用實際任務看可靠度。</Card><Card n="評估成本" title="檢查要花多久？" style={{ padding: 28 }}>產出快，不代表可直接用。</Card></div>
-  <div style={{ display: 'grid', gridTemplateColumns: '1fr 46px 1fr 46px 1fr 46px 1fr', alignItems: 'stretch', marginTop: 40 }}>
-    <div style={{ background: mint, padding: 25, borderRadius: 16, fontSize: 32, lineHeight: 1.5 }}><strong>明確委派</strong><br />成果、限制、指標</div><Arrow /><div style={{ background: mint, padding: 25, borderRadius: 16, fontSize: 32, lineHeight: 1.5 }}><strong>確實評估</strong><br />嚴謹審查成果</div><Arrow /><div style={{ background: mint, padding: 25, borderRadius: 16, fontSize: 32, lineHeight: 1.5 }}><strong>有目的地迭代</strong><br />具體指出問題</div><Arrow /><div style={{ background: mint, padding: 25, borderRadius: 16, fontSize: 32, lineHeight: 1.5 }}><strong>堅持或停損</strong><br />知道何時不適合</div>
-  </div>
+  <Motion><div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 38 }}><Metric icon="clock" title="自己做要多久？" text="親自完成的時間" /><Metric icon="target" title="AI 多常做得對？" text="實際任務的可靠度" /><Metric icon="search" title="檢查要花多久？" text="評估成果的成本" /></div><svg width="1680" height="260" viewBox="0 0 1680 260" role="img" aria-label="委派的四步：明確委派、確實評估、有目的地迭代、堅持或停損">
+    <path data-draw="" d="M150 98H1500" fill="none" stroke={line} strokeWidth="5" /><circle cx="150" cy="98" r="35" fill={accent} /><circle cx="600" cy="98" r="35" fill={accent} /><circle cx="1050" cy="98" r="35" fill={accent} /><circle cx="1500" cy="98" r="35" fill={amber} />
+    <g fill={cream} fontSize="28" textAnchor="middle"><text x="150" y="108">1</text><text x="600" y="108">2</text><text x="1050" y="108">3</text><text x="1500" y="108">4</text></g>
+    <g data-arrive="" fill={ink} fontSize="32" textAnchor="middle" fontWeight="700"><text x="150" y="179">明確委派</text><text x="600" y="179">確實評估</text><text x="1050" y="179">有目的地迭代</text><text x="1500" y="179">堅持或停損</text></g><g fill={muted} fontSize="26" textAnchor="middle"><text x="150" y="225">成果・限制・指標</text><text x="600" y="225">嚴謹審查成果</text><text x="1050" y="225">具體指出問題</text><text x="1500" y="225">知道何時不適合</text></g>
+  </svg></Motion>
 </Frame>;
 
+const HumanWork = ({ icon, title, children }: { icon: Parameters<typeof Icon>[0]['kind']; title: string; children: ReactNode }) => <div style={{ display: 'flex', gap: 28, alignItems: 'flex-start', padding: '12px 0' }}><div data-arrive="" style={{ width: 104, height: 104, borderRadius: 52, background: sand, display: 'grid', placeItems: 'center', flexShrink: 0 }}><Icon kind={icon} size={67} color={ink} /></div><div><h2 style={{ margin: '0 0 15px', fontSize: 35 }}>{title}</h2><div style={{ fontSize: 29, lineHeight: 1.6, color: muted }}>{children}</div></div></div>;
 const DontUse: Page = () => <Frame chapter="04 → 05 · 何時不該使用 AI？" title="省下工作，也可能失去重要的過程" subtitle="重點是有意識地決定何時使用，以及如何使用。" source="notes/04-how-to-work-with-ai.md；notes/05-how-to-think-like-human.md · 何時不該使用 AI">
-  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 30 }}>
-    <Card title="當我們需要學習" style={{ padding: 26 }}>保留有益的困難；讓 AI 當家教，<br />而不是直接交出作業答案。</Card>
-    <Card title="當準確性至關重要" style={{ padding: 26 }}>在人類表現更好的高風險任務，<br />不能只相信流暢、肯定的回答。</Card>
-    <Card title="當過程本身就是目的" style={{ padding: 26 }}>克服困難、親手寫卡片的努力，<br />可能就是學習或意義所在。</Card>
-    <Card title="當我們需要保留技能" style={{ padding: 26 }}>避免認知投降：事情做完了，<br />自己卻不知道為什麼、怎麼做。</Card>
-  </div>
+  <Motion style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '48px 90px', paddingTop: 12 }}><HumanWork icon="book" title="當我們需要學習">保留有益的困難；讓 AI 當家教，<br />而不是直接交出作業答案。</HumanWork><HumanWork icon="target" title="當準確性至關重要">在人類表現更好的高風險任務，<br />不能只相信流暢、肯定的回答。</HumanWork><HumanWork icon="pen" title="當過程本身就是目的">克服困難、親手寫卡片的努力，<br />可能就是學習或意義所在。</HumanWork><HumanWork icon="tool" title="當我們需要保留技能">避免認知投降：事情做完了，<br />自己卻不知道為什麼、怎麼做。</HumanWork></Motion>
 </Frame>;
 
 const BitterLesson: Page = () => <Frame chapter="05 HOW TO THINK LIKE HUMAN · 苦澀的教訓" title="產出所需的專業知識，價值可能下降" subtitle="對能明確定義並評估的產出，資料、運算與學習方法能讓 AI 找到解法。" source="notes/05-how-to-think-like-human.md · 苦澀的教訓及其適用界線">
-  <div style={{ display: 'grid', gridTemplateColumns: '1fr 86px 1fr', alignItems: 'stretch' }}>
-    <Card n="深藍 → AlphaZero" title="從人類規則，到自我學習"><div style={{ fontSize: 48, color: accent, margin: '14px 0 24px' }}>人類經驗 → 自我對弈</div>當「好」能被明確定義與評估，<br />既有專業不必然持續稀缺。</Card><Arrow />
-    <Card n="這份教訓的界線" title="如果「好」沒有唯一答案？" style={{ background: mint }}>價值觀有分歧、情境會變，<br />或可量化目標犧牲其他事物，<br />人類重新變得重要。</Card>
-  </div>
-  <Note>筆記的產品例子：文案可以生成；產品仍在變、客群不明、策略有分歧，判斷仍重要。</Note>
+  <Motion style={{ display: 'grid', gridTemplateColumns: '820px 1fr', gap: 55 }}><svg width="820" height="315" viewBox="0 0 820 315" role="img" aria-label="從人類教規則的深藍，到大量自我對弈的AlphaZero；能明確評估好壞的任務，系統可以自行學習">
+    <path data-draw="" d="M180 110H475M600 95C735 0 802 180 675 220" stroke={accent} strokeWidth="4" fill="none" /><path d="M460 100L480 110L460 120M678 197L670 223L698 218" stroke={accent} strokeWidth="4" fill="none" /><rect x="20" y="35" width="160" height="150" rx="22" fill={sand} /><path d="M60 73H140M60 110H140M60 147H115" stroke={amber} strokeWidth="5" /><text x="100" y="235" textAnchor="middle" fill={ink} fontSize="30">人類規則</text><text x="100" y="277" textAnchor="middle" fill={muted} fontSize="26">深藍</text><circle cx="570" cy="140" r="83" fill={mint} /><text x="570" y="133" textAnchor="middle" fill={ink} fontSize="31">自我對弈</text><text x="570" y="172" textAnchor="middle" fill={accent} fontSize="26">學習 → 改善</text><text x="570" y="277" textAnchor="middle" fill={muted} fontSize="26">AlphaZero</text>
+  </svg><div style={{ ...box, padding: 32, background: mint }}><Tag>這份教訓的界線</Tag><h2 style={{ fontSize: 36, margin: '24px 0 18px' }}>如果「好」沒有唯一答案？</h2><p style={{ fontSize: 30, lineHeight: 1.65, margin: 0 }}>價值觀有分歧、情境會變，<br />或可量化目標犧牲其他事物，<br />人類重新變得重要。</p></div></Motion>
+  <Reveal cue="回到產品裡的價值判斷"><Note>文案可以生成；產品仍在變、客群不明、策略有分歧，判斷仍重要。</Note></Reveal>
 </Frame>;
 
 const Knowledge: Page = () => <Frame chapter="05 HOW TO THINK LIKE HUMAN · 四項優勢 ①②" title="深度讓你判斷，廣度讓你知道怎麼問" subtitle="知識不是因為能問 AI，就失去了價值。" source="notes/05-how-to-think-like-human.md · 深度知識／廣度知識">
-  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 36 }}>
-    <Card n="Deep Knowledge" title="深度知識" style={{ minHeight: 365 }}><div style={{ fontSize: 46, color: accent, marginBottom: 24 }}>經驗 → 直覺 → 判斷</div>會計師看出試算表異常；<br />專業提問帶出更豐富的 AI 回覆。<br /><span style={{ color: ink }}>自主學習、向專家學、做中學。</span></Card>
-    <Card n="Wide Knowledge" title="廣度知識" style={{ minHeight: 365 }}><div style={{ fontSize: 46, color: accent, marginBottom: 24 }}>跨領域 → 新的方法</div>知道「Yes, and…」，能用來腦力激盪；<br />知道費曼學習法，能檢驗理解。<br /><span style={{ color: ink }}>不知道方法，就不一定問得出來。</span></Card>
-  </div>
+  <Motion style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 70 }}><div><svg width="780" height="270" viewBox="0 0 780 270" role="img" aria-label="深度知識像井深入一個領域，從經驗到直覺再到判斷">
+    <path d="M70 40H245M535 40H710" stroke={line} strokeWidth="5" /><path data-draw="" d="M245 40V235H535V40" stroke={accent} strokeWidth="5" fill={mint} /><path data-draw="" d="M390 61V207" stroke={accent} strokeWidth="4" fill="none" /><path d="M380 190L390 210L400 190" stroke={accent} strokeWidth="4" fill="none" /><text x="390" y="40" textAnchor="middle" fill={ink} fontSize="30">深度知識</text><text x="350" y="105" textAnchor="end" fill={muted} fontSize="26">經驗</text><text x="430" y="159" fill={muted} fontSize="26">直覺</text><text x="350" y="213" textAnchor="end" fill={accent} fontSize="26">判斷</text>
+  </svg><div style={{ fontSize: 30, lineHeight: 1.6, marginTop: 14 }}>會計師看出試算表異常；<br />專業提問，帶出更深的 AI 回覆。</div><p style={{ fontSize: 27, color: muted }}>自主學習、向專家學、做中學。</p></div><div><svg width="780" height="270" viewBox="0 0 780 270" role="img" aria-label="廣度知識連接不同領域，讓人知道可借用的方法，如Yes and和費曼學習法">
+    <path data-draw="" d="M385 140L125 65M385 140L655 65M385 140L165 235M385 140L635 235" stroke={accent} strokeWidth="4" fill="none" /><circle cx="385" cy="140" r="65" fill={mint} /><text x="385" y="149" textAnchor="middle" fill={ink} fontSize="28">廣度知識</text><g data-arrive=""><circle cx="125" cy="65" r="49" fill={sand} /><circle cx="655" cy="65" r="49" fill={mint} /><circle cx="165" cy="235" r="30" fill={sand} /><circle cx="635" cy="235" r="30" fill={mint} /><text x="125" y="74" textAnchor="middle" fill={ink} fontSize="25">即興</text><text x="655" y="74" textAnchor="middle" fill={ink} fontSize="25">學習</text><text x="185" y="44" fill={muted} fontSize="24">Yes, and…</text><text x="570" y="152" fill={muted} fontSize="24">費曼學習法</text></g>
+  </svg><div style={{ fontSize: 30, lineHeight: 1.6, marginTop: 14 }}>跨領域的方法，打開新的提問方式；<br />不知道方法，就不一定問得出來。</div><p style={{ fontSize: 27, color: muted }}>知道怎麼借用方法，仍然有價值。</p></div></Motion>
 </Frame>;
 
 const TasteAgency: Page = () => <Frame chapter="05 HOW TO THINK LIKE HUMAN · 四項優勢 ③④" title="品味做選擇，能動性主動測試邊界" subtitle="AI 是我們能力的放大器；產出變多，不保證更有價值。" source="notes/05-how-to-think-like-human.md · 品味／能動性">
-  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 36 }}>
-    <Card n="Taste" title="從大量產出，辨認真正需要的" style={{ minHeight: 370 }}><div style={{ display: 'flex', gap: 16, alignItems: 'center', margin: '22px 0 28px', color: accent, fontSize: 46 }}><span>□ □ □ □</span><span>→</span><strong>✓</strong></div>缺乏判斷，就可能放大 AI Slop；<br />原有的創造力與選擇能力仍重要。</Card>
-    <Card n="Agency" title="邊界看不見，仍願意主動試" style={{ minHeight: 370, background: mint }}><div style={{ fontSize: 43, color: accent, margin: '22px 0 28px' }}>嘗試 → 質疑 → 改善</div>測試沒人建議過的任務，<br />從小事開始，持續獲得正向強化。</Card>
-  </div>
-  <p style={{ fontSize: 32, marginTop: 32, color: accent, fontWeight: 650 }}>「AI 可以有效率地完成許多事情，但指揮它的人依然是我們。」</p>
+  <Motion style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 65 }}><div><svg width="790" height="250" viewBox="0 0 790 250" role="img" aria-label="品味從多份草稿中選出真正需要的成果">
+    <g data-arrive=""><rect x="28" y="35" width="100" height="140" rx="12" fill={cream} stroke={line} strokeWidth="3" /><rect x="148" y="55" width="100" height="140" rx="12" fill={cream} stroke={line} strokeWidth="3" /><rect x="268" y="20" width="100" height="140" rx="12" fill={cream} stroke={line} strokeWidth="3" /></g><path d="M50 70H105M50 93H105M50 116H89M170 90H225M170 113H225M170 136H207M290 55H345M290 78H345M290 101H326" stroke={line} strokeWidth="5" /><path data-draw="" d="M405 110H550" stroke={accent} strokeWidth="4" fill="none" /><path d="M535 100L553 110L535 120" stroke={accent} strokeWidth="4" fill="none" /><rect x="590" y="27" width="160" height="185" rx="20" fill={mint} stroke={accent} strokeWidth="3" /><path data-draw="" d="M628 111L655 138L710 77" stroke={accent} strokeWidth="7" fill="none" /><text x="210" y="240" textAnchor="middle" fill={muted} fontSize="26">大量產出</text><text x="668" y="246" textAnchor="middle" fill={accent} fontSize="26">真正需要</text>
+  </svg><h2 style={{ fontSize: 36, margin: '20px 0 16px' }}>品味：辨認值得採納的成果</h2><p style={{ fontSize: 29, lineHeight: 1.6, color: muted, margin: 0 }}>缺乏判斷，也可能放大 AI Slop；<br />原有的創造力與選擇能力仍重要。</p></div><div><svg width="790" height="250" viewBox="0 0 790 250" role="img" aria-label="能動性在看不清又持續變動的邊界旁主動嘗試、質疑、改善">
+    <path d="M420 15L460 65L425 110L490 160L450 235" stroke={accent} strokeWidth="4" strokeDasharray="7 10" fill="none" /><path data-draw="" d="M95 200C155 100 235 220 290 130C330 65 365 110 410 80C445 55 485 65 530 55" fill="none" stroke={ink} strokeWidth="4" /><g data-arrive=""><circle cx="100" cy="192" r="17" fill={ink} /><circle cx="290" cy="130" r="17" fill={accent} /><circle cx="530" cy="55" r="17" fill={amber} /><text x="75" y="241" fill={muted} fontSize="26">嘗試</text><text x="250" y="184" fill={muted} fontSize="26">質疑</text><text x="550" y="65" fill={amber} fontSize="26">改善</text><text x="530" y="199" fill={muted} fontSize="26">未知、變動的邊界</text></g>
+  </svg><h2 style={{ fontSize: 36, margin: '20px 0 16px' }}>能動性：看不見，仍願意試</h2><p style={{ fontSize: 29, lineHeight: 1.6, color: muted, margin: 0 }}>測試沒人建議過的任務，<br />從小事開始，持續獲得正向強化。</p></div></Motion>
+  <p style={{ fontSize: 30, marginTop: 24, color: accent, fontWeight: 650 }}>「AI 可以有效率地完成許多事情，但指揮它的人依然是我們。」</p>
 </Frame>;
 
 const Closing: Page = () => <Frame chapter="05 HOW TO THINK LIKE HUMAN · AI 如何影響人類能力" title="AI 能拓展能力，也可能留下能力缺口" subtitle="筆記以圍棋作結：更強、更有創造力，仍可能少學了一部分。" source="notes/05-how-to-think-like-human.md · 棋藝例子／AI 如何影響人類的能力">
-  <div style={{ display: 'grid', gridTemplateColumns: '450px 1fr', gap: 70, alignItems: 'center' }}>
-    <svg width="450" height="400" viewBox="0 0 450 400" role="img" aria-label="圍棋棋盤與黑白棋子，代表AI擴展棋手可能性也留下真人對弈技能缺口">
-      <rect x="20" y="0" width="410" height="390" rx="28" fill="#e4d5bc" /><path d="M60 55H390M60 110H390M60 165H390M60 220H390M60 275H390M60 330H390M60 55V330M115 55V330M170 55V330M225 55V330M280 55V330M335 55V330M390 55V330" stroke="#ae997c" strokeWidth="2" />
-      <circle cx="170" cy="165" r="23" fill={ink} /><circle cx="225" cy="220" r="23" fill={cream} stroke={line} strokeWidth="2" /><circle cx="280" cy="165" r="23" fill={ink} /><circle cx="170" cy="275" r="23" fill={cream} stroke={line} strokeWidth="2" /><circle cx="335" cy="220" r="23" fill={ink} />
-    </svg>
-    <div><Card title="拓展可能性" style={{ padding: 26 }}>學到新穎棋步，提升棋力與創造力。</Card><div style={{ marginTop: 24 }}><Card title="留下能力缺口" style={{ padding: 26 }}>卻可能不擅長利用真人對手的心理壓力與失誤。</Card></div></div>
-  </div>
+  <Motion style={{ display: 'grid', gridTemplateColumns: '650px 1fr', gap: 80, alignItems: 'center' }}><svg width="650" height="400" viewBox="0 0 650 400" role="img" aria-label="概念圍棋棋盤，突出新穎棋步與真人對弈的技能缺口，不是實際棋局">
+    <rect x="50" y="8" width="500" height="376" rx="25" fill="#e4d5bc" /><path d="M94 48H506M94 99H506M94 150H506M94 201H506M94 252H506M94 303H506M94 354H506M94 48V354M145 48V354M196 48V354M247 48V354M298 48V354M349 48V354M400 48V354M451 48V354M502 48V354" stroke="#ae997c" strokeWidth="2" />
+    <circle cx="196" cy="150" r="21" fill={ink} /><circle cx="247" cy="201" r="21" fill={cream} stroke={line} strokeWidth="2" /><circle cx="298" cy="150" r="21" fill={ink} /><circle cx="196" cy="252" r="21" fill={cream} stroke={line} strokeWidth="2" />
+    <g data-arrive=""><circle cx="349" cy="201" r="29" fill="none" stroke={accent} strokeWidth="4" /><circle cx="349" cy="201" r="21" fill={ink} /><path data-draw="" d="M380 201H590" stroke={accent} strokeWidth="3" fill="none" /><circle cx="451" cy="303" r="29" fill="none" stroke={amber} strokeWidth="4" strokeDasharray="5 5" /><text x="580" y="186" fill={accent} fontSize="25">新可能</text><text x="420" y="373" fill={amber} fontSize="24">未練到的部分？</text></g>
+  </svg><div><SmallPoint icon="spark" title="拓展可能性">學到新穎棋步，提升棋力與創造力。</SmallPoint><div style={{ height: 42 }} /><SmallPoint icon="person" title="留下能力缺口">卻可能不擅長利用真人對手的<br />心理壓力與失誤。</SmallPoint><p style={{ marginTop: 30, color: muted, fontSize: 24 }}>棋盤為概念示意，非研究中的實際對局。</p></div></Motion>
   <Note>我們要選擇的，是讓 AI 拓展自己的能力，而不是讓重要技能逐漸萎縮。</Note>
 </Frame>;
 
