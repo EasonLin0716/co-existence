@@ -1,6 +1,8 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useIsActivePage, useSlidePageNumber } from '@open-slide/core';
 import type { DesignSystem, Page, SlideMeta, SlideTransition } from '@open-slide/core';
+import promptExample from '@assets/images/04-1.png';
+import wallEHuman from '@assets/images/05-1.png';
 
 export const design: DesignSystem = {
   palette: { bg: '#f6f4ed', text: '#172e2b', accent: '#277b68' },
@@ -163,10 +165,17 @@ const Context: Page = () => <Frame chapter="03 HOW TO THINK LIKE AN AI · 上下
   <Note>長對話與跨對話，別假設內容全保留；缺資料可能增加幻覺，舊假設也可能讓它固執。</Note>
 </Frame>;
 
-const DeskPiece = ({ icon, title, children }: { icon: Parameters<typeof Icon>[0]['kind']; title: string; children: ReactNode }) => <div data-arrive="" style={{ ...box, padding: 28, width: 310, boxSizing: 'border-box', textAlign: 'center' }}><Icon kind={icon} size={78} /><h2 style={{ fontSize: 34, margin: '16px 0 10px' }}>{title}</h2><div style={{ fontSize: 27, lineHeight: 1.55, color: muted }}>{children}</div></div>;
 const ContextEngineering: Page = () => <Frame chapter="04 HOW TO WORK WITH AI · 讓 AI 完成任務" title="從提示詞工程，走向上下文工程" subtitle="重點從「怎麼措辭」，轉為「給什麼資訊、把需求說多清楚」。" source="notes/04-how-to-work-with-ai.md · 提示詞工程／上下文工程">
-  <Motion style={{ position: 'relative', height: 360, display: 'flex', alignItems: 'center', gap: 22, justifyContent: 'space-between' }}><div style={{ width: 240 }}><Icon kind="pen" size={88} /><p style={{ fontSize: 32, lineHeight: 1.5 }}>「請逐步思考」</p><Caption>不只尋找神奇問法</Caption></div><div style={{ fontSize: 45, color: accent }}>→</div><DeskPiece icon="data" title="資料">手上的資訊<br />與可靠來源</DeskPiece><DeskPiece icon="target" title="需求">要解決什麼<br />給誰使用</DeskPiece><DeskPiece icon="flag" title="限制與輸出">不能做什麼<br />完成應有的樣子</DeskPiece></Motion>
-  <Note warm>只說「設計活動網頁／改善規格」，容易得到套用既有模式、缺乏真正用途的 AI Slop。</Note>
+  <div style={{ display: 'grid', gridTemplateColumns: '1040px 1fr', gap: 48, alignItems: 'start' }}>
+    <img src={promptExample} alt="提示詞範例：為 AcmeCo 規劃公司導入 AI 的完整方案，包含角色、公司背景、安全限制、四種交付成果與完成前檢查。" style={{ display: 'block', width: 1040, height: 'auto', boxSizing: 'border-box', border: `2px solid ${line}`, borderRadius: 14 }} />
+    <div style={{ paddingTop: 4 }}>
+      <Tag>範例：公司導入 AI 的完整方案</Tag>
+      <h2 style={{ fontSize: 36, lineHeight: 1.3, margin: '20px 0 28px' }}>把任務所需資訊攤開</h2>
+      <div style={{ borderLeft: `4px solid ${accent}`, paddingLeft: 24 }}><strong style={{ fontSize: 32 }}>① 角色與品質標準</strong><p style={{ fontSize: 28, lineHeight: 1.55, color: muted, margin: '10px 0 26px' }}>指定導入負責人的角色，<br />要求成果一致、切實可行。</p></div>
+      <div style={{ borderLeft: `4px solid ${accent}`, paddingLeft: 24 }}><strong style={{ fontSize: 32 }}>② 背景、目標與限制</strong><p style={{ fontSize: 28, lineHeight: 1.55, color: muted, margin: '10px 0 26px' }}>交代公司風險、技術人力、<br />六個月目標與資料安全要求。</p></div>
+      <div style={{ borderLeft: `4px solid ${accent}`, paddingLeft: 24 }}><strong style={{ fontSize: 32 }}>③ 交付成果與驗收</strong><p style={{ fontSize: 28, lineHeight: 1.55, color: muted, margin: '10px 0 0' }}>列出研究、簡報、路線圖、原型，<br />並要求引用來源、測試與複查。</p></div>
+    </div>
+  </div>
 </Frame>;
 
 const ModeDiagram = ({ kind }: { kind: 'centaur' | 'cyborg' | 'conjurer' }) => <svg width="480" height="190" viewBox="0 0 480 190" role="img" aria-label={kind === 'centaur' ? '半人馬式：AI提供一段產出交給人整合' : kind === 'cyborg' ? '賽博格式：人與AI在工作中反覆交換' : '召喚者式：人定義並監督多個AI Agent'}>
@@ -194,9 +203,19 @@ const Efficiency: Page = () => <Frame chapter="04 HOW TO WORK WITH AI · 效益�
   </svg></Motion>
 </Frame>;
 
-const HumanWork = ({ icon, title, children }: { icon: Parameters<typeof Icon>[0]['kind']; title: string; children: ReactNode }) => <div style={{ display: 'flex', gap: 28, alignItems: 'flex-start', padding: '12px 0' }}><div data-arrive="" style={{ width: 104, height: 104, borderRadius: 52, background: sand, display: 'grid', placeItems: 'center', flexShrink: 0 }}><Icon kind={icon} size={67} color={ink} /></div><div><h2 style={{ margin: '0 0 15px', fontSize: 35 }}>{title}</h2><div style={{ fontSize: 29, lineHeight: 1.6, color: muted }}>{children}</div></div></div>;
 const DontUse: Page = () => <Frame chapter="04 → 05 · 何時不該使用 AI？" title="省下工作，也可能失去重要的過程" subtitle="重點是有意識地決定何時使用，以及如何使用。" source="notes/04-how-to-work-with-ai.md；notes/05-how-to-think-like-human.md · 何時不該使用 AI">
-  <Motion style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '48px 90px', paddingTop: 12 }}><HumanWork icon="book" title="當我們需要學習">保留有益的困難；讓 AI 當家教，<br />而不是直接交出作業答案。</HumanWork><HumanWork icon="target" title="當準確性至關重要">在人類表現更好的高風險任務，<br />不能只相信流暢、肯定的回答。</HumanWork><HumanWork icon="pen" title="當過程本身就是目的">克服困難、親手寫卡片的努力，<br />可能就是學習或意義所在。</HumanWork><HumanWork icon="tool" title="當我們需要保留技能">避免認知投降：事情做完了，<br />自己卻不知道為什麼、怎麼做。</HumanWork></Motion>
+  <Motion style={{ display: 'grid', gridTemplateColumns: '850px 1fr', gap: 60, alignItems: 'start' }}>
+    <figure style={{ margin: 0 }}><img src={wallEHuman} alt="《WALL·E》中，乘客坐在自動浮動椅上，面前有螢幕，旁邊是瓦力。" style={{ display: 'block', width: 850, height: 'auto', borderRadius: 20 }} /><figcaption style={{ color: muted, fontSize: 25, lineHeight: 1.5, marginTop: 16 }}>《WALL·E》（2008）：生活被包辦，也少了活動與自主。</figcaption></figure>
+    <div><Tag warm>電影裡的極端情境</Tag><h2 style={{ fontSize: 36, lineHeight: 1.3, margin: '22px 0 16px' }}>方便，不等於能力仍在</h2><p style={{ fontSize: 30, lineHeight: 1.5, margin: '0 0 25px', color: muted }}>當決策全交給機器，<br />也可能少了練習與理解的機會。</p>
+      <div style={{ fontSize: 30, lineHeight: 1.5, borderTop: `2px solid ${line}`, paddingTop: 20 }}><strong style={{ color: accent }}>這些過程，值得自己留下</strong><ul style={{ margin: '18px 0 0', paddingLeft: 32, fontSize: 29, lineHeight: 1.55 }}>
+        <li style={{ marginBottom: 12 }}>學習：讓 AI 當家教，而非交答案。</li>
+        <li style={{ marginBottom: 12 }}>準確：高風險，且人類表現更好。</li>
+        <li style={{ marginBottom: 12 }}>挑戰：克服困難本身就是目的。</li>
+        <li style={{ marginBottom: 12 }}>意義：親手寫卡片、推薦信。</li>
+        <li>技能：保留判斷與自主完成的能力。</li>
+      </ul></div>
+    </div>
+  </Motion>
 </Frame>;
 
 const BitterLesson: Page = () => <Frame chapter="05 HOW TO THINK LIKE HUMAN · 苦澀的教訓" title="產出所需的專業知識，價值可能下降" subtitle="對能明確定義並評估的產出，資料、運算與學習方法能讓 AI 找到解法。" source="notes/05-how-to-think-like-human.md · 苦澀的教訓及其適用界線">
@@ -232,6 +251,14 @@ const Closing: Page = () => <Frame chapter="05 HOW TO THINK LIKE HUMAN · AI 如
   <Note>我們要選擇的，是讓 AI 拓展自己的能力，而不是讓重要技能逐漸萎縮。</Note>
 </Frame>;
 
+const MovieQuestion: Page = () => <section style={{ width: '100%', height: '100%', boxSizing: 'border-box', padding: 120, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--osd-bg)', color: ink, fontFamily: 'var(--osd-font-display)' }}>
+  <h1 style={{ fontSize: 110, fontWeight: 800, lineHeight: 1.4, margin: 0, textAlign: 'center' }}>大家知道十二月中有兩部<br />非常多人期待的電影要上映嗎？</h1>
+</section>;
+
+const AmplifierClosing: Page = () => <section style={{ width: '100%', height: '100%', boxSizing: 'border-box', padding: 120, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--osd-bg)', color: accent, fontFamily: 'var(--osd-font-display)' }}>
+  <h1 style={{ fontSize: 140, fontWeight: 800, lineHeight: 1.2, margin: 0, textAlign: 'center' }}>AI 是我們能力的放大器</h1>
+</section>;
+
 export const meta: SlideMeta = {
   title: 'Co-existence 導讀：理解 AI，保有人的優勢',
   createdAt: '2026-12-07T01:55:59.462Z',
@@ -239,14 +266,15 @@ export const meta: SlideMeta = {
 
 export const notes: (string | undefined)[] = [
   `【00:00–00:30｜30 秒】
-今天想分享的是 Co-existence 這本書。書中總共有十一個章節，所以預計會拆成兩次分享。existence 是生存、co- 則帶有共的意思。這本書是要看看 AI 變強之後，我們怎麼與它共存。作者 Ethan Mollick 想回答三個問題：人類還保有什麼優勢？如何運用 AI，讓優勢更大？接下來 AI 可能往哪裡發展？如果 AI 的發展讓你感到焦慮或不知道何去何從，這本書很值得讀。
+今天想分享的是 Co-existence 這本書。書中總共有十一個章節，所以預計會拆成兩次分享。existence 是生存、co- 則帶有共的意思。這本書由 Ethan Mollick 撰寫，要探討 AI 變強之後，我們怎麼與它共存。這次會圍繞三個問題：人類還保有什麼優勢？如何運用 AI，讓優勢更大？接下來 AI 可能往哪裡發展？如果 AI 的發展讓你感到焦慮或不知道何去何從，這本書很值得讀。
 【轉場】先從一次預測失準開始。
-【來源備註】notes/00-prologue.md`,
+【來源備註】notes/00-prologue.md：書的三個問題；作者與寫作方式。`,
+  `一部是復仇者聯盟：末日崛起、另一部是沙丘：救世主。大家知道為什麼在沙丘不論是電影或是原著中，有晶算師、貝尼潔瑟睿德，卻沒有任何像是異形、2001太空漫遊或膽小狗英雄中的那種人工智慧嗎？`,
   `【00:30–01:30｜1 分鐘】
 2022 年，在 ChatGPT 推出前夕，一群專家被邀請預測 AI 在什麼時候能贏得國際數學奧林匹亞的金牌。預測的中位數為 2035 年，絕大多數樂觀的專家則認為是 2030 年。最終，Google 和 OpenAI 的模型都在 2025 年贏得金牌，而當初這群專家中僅有 2.3% 認為 AI 能在這個年份辦到。
-這首打油詩很厲害，這也從側面顯示，目前的主流 AI 相較於 2022 年末推出的 ChatGPT，在聰明度上已經進步非常多。即使 AI 持續不斷地進化，我們仍能佔有一席之地：儘管如此，他還是提出三個理由：AI 目前還不是全面強過我們；即使在某些領域更強，也可能讓我們產出更多價值；最重要的是，即使機器持續變強，我們仍然能為工作和生活帶來有價值的東西。
+這也從側面顯示，目前的主流 AI 相較於 2022 年末推出的 ChatGPT，在聰明度上已經進步非常多。即使 AI 持續不斷地進化，我們仍能佔有一席之地，有三個理由：AI 目前還不是全面強過我們；即使在某些領域更強，也可能讓我們產出更多價值；最重要的是，即使機器持續變強，我們仍然能為工作和生活帶來有價值的東西。
 【轉場】那個合作空間，藏在不規則的能力邊界裡。
-【來源備註】notes/01-co-existence.md`,
+【來源備註】notes/01-co-existence.md：一場預測；現今的 AI 有多聰明。`,
   `【01:30–02:45｜1 分 15 秒】
 請想像一張任務地圖。越靠外面，代表這件事對人類越困難。假如 AI 的能力是整齊的圓，我們大概就能猜到它會什麼、不會什麼。但事實上，它的邊界是鋸齒狀的：一些人覺得簡單的工作，它做不好；一些人覺得困難的工作，它卻可以勝任。圖是概念示意，不是實際測量。
 所以不能只憑我們對難易度的直覺來判斷。它不是模仿某一個人，而能結合許多人的輸出與不同領域的知識。能力邊界還在擴張，各領域的速度卻不一樣。
@@ -258,84 +286,87 @@ export const notes: (string | undefined)[] = [
 根據研究顯示，目前大眾使用 AI 主要有三個用途：實用指導，例如教學、操作建議和推薦；資訊搜尋，也就是用對話方式尋找資訊；還有文字寫作，包括草擬、編輯與翻譯。這些會出現在行政、設計、產品，也出現在私人生活裡，像是信件或睡前故事。
 但用途變多，不代表影響只有好的一面：陪伴可能讓人更不願社交，創作也可能變成抄襲。同一種能力，會被不同的人帶往不同方向。
 【轉場】而模型本身，也在往不同方向擴張。
-【來源備註】notes/02-scale.md`,
+【來源備註】notes/02-scale.md：使用者與用途的規模化成長。`,
   `【03:45–05:00｜1 分 15 秒】
 過去的進步，很大一部分依賴更多資料、更大模型和更多運算。但資料與成本開始成為限制。2024 年 9 月，OpenAI 推出採用新訓練方式的 AI 模型 o1。研究人員透過訓練，讓它在開始回答問題之前，先進行「思考」。這個過程讓 AI 有機會規劃步驟、考慮不同的解決方案，並透過推理逐步分析問題。
 這些能力接著支持 Agent，也就是接到目標後，能在一定範圍內規劃、用工具、執行任務的系統。Harness 則是它工作的軟體環境：讓它能查資料、控制電腦或執行程式。能不能完成，仍取決於模型、權限與任務。
 怎麼評估？基準測試不等於實際工作表現，親自和它工作更有參考價值。另外，規模也有代價：電力、冷卻用水與成本都要算進來，便宜也可能刺激更多使用。
-【來源備註】notes/02-scale.md`,
+【來源備註】notes/02-scale.md：模型規模；推理模型；AI Agent；Harness；資源代價。`,
   `【05:00–06:15｜1 分 15 秒】
 早期 AI 常用既有資料預測數值；Transformer 與注意力機制則讓模型更擅長處理語言關係。要建立語言模型，先蒐集大量資料，再把語言拆成 Token。詞元是文字的小片段，不一定等於一個字；每個片段可以對應數字，讓語言能進入數學運算。訓練資料的授權與來源有爭議。
 預訓練讓模型從大量片段中學習模式，例如語法、常見關係，並預測下一個 Token。這時的基礎模型，還不是好用的助理。後訓練再透過回覆評比等回饋，讓模型學會扮演助理，傾向給出我們認為合適的回覆。
 同樣概念也延伸到影像和聲音：把它們轉成模型可以處理的片段，就能有看、聽與生成的多模態能力。
 【指圖：從左到右走過三個階段，不需要記住所有技術名詞。】
-【來源備註】notes/03-how-to-think-like-an-ai.md`,
+【來源備註】notes/03-how-to-think-like-an-ai.md：Token；預訓練；後訓練；多模態。`,
   `【06:15–07:15｜1 分鐘】
-模型收到提示詞之後，接下來做的，是預測後面該接什麼。筆記用冰淇淋作假設例子：問「好吃的口味」，可能接香草，也可能接巧克力。這不是查詢一個唯一正解，而是在不同可能性中生成。
+模型收到提示詞之後，接下來做的，是預測後面該接什麼。以冰淇淋作假設例子：問「好吃的口味」，可能接香草，也可能接巧克力。這不是查詢一個唯一正解，而是在不同可能性中生成。
 這裡要分清兩件事。第一，改變問題本身，例如把好吃換成令人驚艷，會改變下一個詞的機率分布。第二，溫度影響採樣的隨機性；溫度較高，原本機率低的輸出更有機會被選中。調低溫度，也不表示問法就不會影響答案。
 生成長文件時，它會把剛產生的 Token 放回上下文，再繼續預測下一個。如此反覆，形成整段回答，也帶出下一頁的錯誤。
-【來源備註】notes/03-how-to-think-like-an-ai.md`,
+【來源備註】notes/03-how-to-think-like-an-ai.md：逐 Token 生成；冰淇淋假設範例；溫度。`,
   `【07:15–08:15｜1 分鐘】
 第一種問題是幻覺。它依學過的模式和目前上下文預測，並不是每生成一句，就逐一查證一句。因此可能產生看起來可信，實際不正確的內容。模型改善、搜尋與核對來源，或適用任務裡的推理，都能降低部分錯誤，但不能只因回答流暢就相信。
-另一種問題是諂媚。你提出想法，它可能先說「這真大膽又有創意」，而不是確實挑戰你的前提。筆記把這和後訓練連在一起：如果迎合得到較多正面回饋，模型就可能學會討好。
+另一種問題是諂媚。你提出想法，它可能先說「這真大膽又有創意」，而不是確實挑戰你的前提。這和後訓練有關：如果迎合得到較多正面回饋，模型就可能學會討好。
 AI 和人的思考不同，也在扮演一個角色。理解這些傾向，才能預先辨識、排除不可靠的回應，建立協同效果。
 【轉場】除了模型怎麼學，還要看它當下拿得到什麼資訊。
-【來源備註】notes/03-how-to-think-like-an-ai.md`,
+【來源備註】notes/03-how-to-think-like-an-ai.md：幻覺；諂媚；理解 AI 心智。`,
   `【08:15–09:00｜45 秒】
 上下文視窗可以理解成短期記憶，也就是一次能處理的資訊範圍。它有容量限制，對話很長時，較早內容可能不再完整保留；換一段對話，也不能假設之前的所有事情都自動帶過來。
 另外兩個影響：資料不足時，可能更容易產生幻覺；已有的上下文也可能讓模型沿用錯誤假設，變得固執。不是聊愈久，就一定愈理解我們。
-關鍵資訊要提供，錯的前提也要留意。接著看第四篇：如何讓它完成任務？
-【來源備註】notes/03-how-to-think-like-an-ai.md`,
+關鍵資訊要提供，錯的前提也要留意。接著來看：如何讓它完成任務？
+【來源備註】notes/03-how-to-think-like-an-ai.md：Context Window。`,
   `【09:00–10:15｜1 分 15 秒】
-第四篇先回顧提示詞工程。以前大家很在意問句怎麼寫，還有各種請求、激將或威脅的民間秘訣。也有逐步思考這類確實影響發展的方法。但隨模型變大、部分技巧被整合進訓練，筆記認為重點逐漸從提示詞工程，轉向上下文工程。
-這不是說指令不用清楚，而是把注意力從一句話怎麼排列，轉向提供哪些資訊，以及能多清楚地描述需求。筆記舉了幾個模糊要求：做一頁活動網頁、改善規格、做一個 Roguelike 遊戲。缺少背景時，模型就只能套用既有模式，容易做出 AI Slop。
-這個詞指那些看似有東西、產量也大，卻缺少品質或真正用途的內容。想避免它，光補一句神奇提示不夠，要提供完成工作需要的資料和情境。
-【停頓：請大家想一個自己曾說得很模糊的需求，不需現場回答。】
-【來源備註】notes/04-how-to-work-with-ai.md：提示詞工程；上下文工程；三個模糊需求原例。`,
+以前很在意問句怎麼寫，提示詞工程更像一門藝術。但隨模型變大、逐步思考等技巧被整合進訓練，重點逐漸轉向：提供什麼資訊，以及把需求說多清楚。
+看左邊這個範例。它要 AI 產出一整套公司導入 AI 的方案，不只是說「幫公司導入 AI」。我們可以分三塊來看。
+第一，角色與品質標準：請 AI 當導入負責人，成果要完整、一致、切實可行。第二，背景與限制：公司對風險敏感、技術人力有限，要在六個月內改善客服、知識搜尋和日常寫作，而且不能靠追蹤客戶或儲存私人資料達成。第三，交付與驗收：研究建議、簡報、逐週路線圖、能執行的原型都要交出來，外部事實要有引用，程式要測試，完成前還要複查。
+重點不是提示詞愈長愈好，而是把完成任務需要的情境補齊。只給模糊需求，就容易讓 AI 套用既有模式，做出缺少真正用途的 AI Slop。
+【指圖：依序指出右側三項，再對照左側原文。】
+【來源備註】notes/04-how-to-work-with-ai.md：提示詞工程；上下文工程；assets/images/04-1.png：公司導入 AI 方案提示詞範例。`,
   `【10:15–11:15｜1 分鐘】
-接下來是筆記的三種合作方式。半人馬式，有清楚的分工，例如 AI 找研究資料，我把它整合成報告。賽博格式，雙方的工作交織得更緊密，例如我寫到一半，請 AI 檢查其中一個段落是否合理，再繼續寫。
+接下來看三種合作方式。半人馬式，有清楚的分工，例如規劃日本旅遊，它負責排行程、我負責訂機票飯店。賽博格式，雙方的工作交織得更緊密，例如這份 PTT 講稿，我請 AI 先產，我邊改同時請他看語意。
 召喚者式則不太一樣：我召喚、分派多個 Agent 做事，自己只定義、指派與監督，不一起加入每一步工作迴圈。差別在於人參與工作的方式。
-對非工程職務來說，也可以先理解這三種關係：各做一段、來回協作、交出去再監督。並不是人人都要立刻用最複雜的模式，而是知道不同模式對我們提出不同要求。
-【轉場】尤其把工作交出去之後，定義工作反而更重要。
-【來源備註】notes/04-how-to-work-with-ai.md：Centaur Work、Cyborg Work、Conjurer Work。`,
+知道不同模式並不是讓我們每個都用，而是知道其分別適用於什麼場景。
+【轉場】延伸一下召喚者式工作：我們再把工作交給 AI 後，要特別注意五件事情。
+【來源備註】notes/04-how-to-work-with-ai.md：Centaur Work；Cyborg Work；Conjurer Work。`,
   `【11:15–12:30｜1 分 15 秒】
-筆記列出擅長召喚者式工作的人會注意的五件事。第一，任務的目標與上下文：不是只有做什麼，也要交代為什麼。第二，允許修改的範圍，以及不能碰的部分。第三，完成時應該長成什麼樣子。第四，必須交出的成果，以及自己掌握的所有相關資訊。第五，在宣告完成以前，要執行哪些檢查。
+擅長召喚者式工作的人，會注意五件事。第一，任務的目標與上下文：不是只有做什麼，也要交代為什麼。第二，允許修改的範圍，以及不能碰的部分。第三，完成時應該長成什麼樣子。第四，必須交出的成果，以及自己掌握的所有相關資訊。第五，在宣告完成以前，要執行哪些檢查。
 請注意，第三項是預期成果的樣子，第四項則把交付物與資料講清楚；它們各自補上委派中的一塊空白。少一項，就多一塊需要 Agent 自己猜的地方。
-筆記也引述研究，領導 Agent 的能力和領導人類團隊的能力相關。這段的論點很清楚：即使自己不參與執行，定義、指派與監督工作的人仍然重要。AI 做更多，不代表我們可以少想清楚。
-【來源備註】notes/04-how-to-work-with-ai.md：Conjurer Work 五個要點；領導能力研究依筆記引述，未另行查證。`,
+有研究發現，領導 Agent 的能力和領導人類團隊的能力相關。也就是說，即使自己不參與執行，定義、指派與監督工作的人仍然重要。AI 做更多，不代表我們可以少想清楚。
+【來源備註】notes/04-how-to-work-with-ai.md：Conjurer Work 五個要點；領導 Agent 的能力。`,
   `【12:30–13:45｜1 分 15 秒】
-把事派給 Agent，一定比較有效率嗎？筆記說要看三個指標：自己做要多少時間、AI 成功完成的機率，以及評估成果要多少時間。只比生成速度，很容易算錯帳。
-例如一件事自己半小時能完成，AI 雖然十分鐘就交回，但成功率很低，來回檢查與重做後，就不一定划算。這是筆記的假設例子。
-接著，筆記給了四個委派要點：先提供明確結構，說清交付物、限制與完成指標；再確實評估；失敗時具體指出問題，做有目的的迭代；最後，知道什麼時候值得堅持，什麼時候應該停損。只說「再試一次」，沒有幫它找到錯在哪裡。
-但效率還不是全部。下一段問得更深：就算能省下時間，我們是不是也失去了一些重要的東西？
-【來源備註】notes/04-how-to-work-with-ai.md：效益三指標；假設時間例子；任務委派四要點。`,
+把事派給 Agent，一定比較有效率嗎？可以看三個指標：自己做要多少時間、AI 成功完成的機率，以及評估成果要多少時間。
+**這裡可以提一下之前生成合照的故事**
+例如一件事自己半小時能完成，AI 雖然十分鐘就交回，但成功率很低，來回檢查與重做後，就不一定划算。這是個假設例子。
+要做好委派，有四個要點：先提供明確結構，說清交付物、限制與完成指標；再確實評估；失敗時具體指出問題，做有目的的迭代；最後，知道什麼時候值得堅持，什麼時候應該停損。只說「再試一次」，沒有幫它找到錯在哪裡。
+但效率並不一定就是請 AI 協同工作的指標——就算能省下時間，我們是不是也失去了一些重要的東西？
+【來源備註】notes/04-how-to-work-with-ai.md：效益三指標；假設時間範例；任務委派四要點。`,
   `【13:45–15:15｜1 分 30 秒】
-第四篇最後把問題帶到第五篇：什麼時候不該用 AI？交出去的同時，我們可能失去練習、學習，也可能失去親手做的趣味，最後工作只剩批改。
-第一類是學習。筆記強調有益的困難：有些努力會在過程中建立記憶和理解。讀到流暢答案，很容易以為自己也會了；但可以讓 AI 當家教、提問和引導，而不是直接拿走解答。
-第二類，是需要極高準確性，而且人類表現更好的任務。高風險工作裡，一個看似正確的幻覺，就可能造成嚴重後果。第三類，是克服困難本身就是目的。第四類，是工作傳達重要意義，例如親手寫給伴侶的卡片，或替以前帶過的同事寫推薦信，付出的努力就是意義的一部分。
-最後是保留技能。筆記用 WALL-E 和工程師實驗提醒認知投降：事情完成了，自己卻無法解釋做了什麼。重點不是禁用 AI，而是有意識地選擇怎麼用。
+看過《瓦力》的人，可能記得太空船上的乘客：坐在自動浮動椅上，面前是螢幕，移動與生活都由機器包辦。生活非常方便，卻逐漸少了活動與自主完成事情的能力。這是電影的極端情境，用來提醒我們：省下工作，也可能省掉維持能力的過程。
+哪些過程值得留下？第一是學習。保留有益的困難，才能建立理解；可以讓 AI 當家教，提問和引導，而不是直接交答案。第二，是需要極高準確性，而且人類表現更好的任務；高風險工作不能只信流暢的回答。
+第三，是克服困難本身就是目的。第四，是努力本身傳達意義：像親手寫卡片、替同事寫推薦信。第五，是保留技能。事情做完了，自己卻不知道為什麼、怎麼做，就是我們要留意的認知投降。
+重點不是禁用 AI，而是保留參與、理解與判斷，有意識地選擇哪些事交出去，哪些能力繼續自己練習。
 【停頓：留五秒，讓大家想一件自己想保留親手做的事。】
-【來源備註】notes/04-how-to-work-with-ai.md：何時不應使用 AI；notes/05-how-to-think-like-human.md：五種情境。主頁將「克服困難」與「工作意義」並列於過程一格；研究依筆記引述。`,
+【來源備註】notes/04-how-to-work-with-ai.md：何時不應使用 AI；notes/05-how-to-think-like-human.md：學習、準確性、克服困難、工作意義、保留技能；assets/images/05-1.png：《WALL·E》（2008）中的人類。`,
   `【15:15–16:30｜1 分 15 秒】
-接著是苦澀的教訓。筆記比較深藍與 AlphaZero：人類曾設計精巧方法，把經驗教給電腦；後來，系統透過大量自我對弈，自己學會如何獲勝。人類累積的棋譜，就不一定是最重要的限制了。
+接著是苦澀的教訓。比較深藍與 AlphaZero 就能看見這個轉變：人類曾設計精巧方法，把經驗教給電腦；後來，系統透過大量自我對弈，自己學會如何獲勝，人類反過來開始學習 AI 的棋譜。
 這帶出一個讓人不安的論點：如果一項任務的結果可以明確定義並評估，產出它所需的專業知識，其價值可能隨時間下降。這是趨勢提醒，並非所有專業立刻失去價值。
-它也有界線。如果人們對什麼是好存在爭議，答案取決於不同價值觀，或最佳化一個指標會傷害另一件難量化的事，人就重新重要。筆記的例子是產品：寫文案可以交給 AI；但若產品還在變、客群不明、決策層對策略有分歧，就不是多生幾版文案能解決。
+它也有界線。如果人們對什麼是好存在爭議，答案取決於不同價值觀，或最佳化一個指標會傷害另一件難量化的事，人就重新重要。以產品為例：寫文案可以交給 AI；但若產品還在變、客群不明、決策層對策略有分歧，就不是多生幾版文案能解決。
 【轉場】那麼，我們要持續培養什麼？
-【來源備註】notes/05-how-to-think-like-human.md：苦澀的教訓、適用界線、產品策略原例。`,
+【來源備註】notes/05-how-to-think-like-human.md：苦澀的教訓；適用界線；產品策略範例。`,
   `【16:30–17:45｜1 分 15 秒】
-筆記的四項優勢，前兩項都和知識有關。深度知識，是長期深入理解一個領域，形成直覺和判斷。像會計師看一眼試算表就發現異常，教練看一次揮桿就知道問題。它讓我們從執行工作的人，走向能管理工作的人，尤其能處理不尋常的例外。
+我們的四項優勢，前兩項都和知識有關。深度知識，是長期深入理解一個領域，形成直覺和判斷。像會計師看一眼試算表就發現異常，教練看一次揮桿就知道問題。它讓我們從執行工作的人，走向能管理工作的人，尤其能處理不尋常的例外。
 深度也會影響 AI 回答。專業提問包含領域知識，能把輸出帶到更深的地方。獲得它的方法，仍然包括自主學習、向專家學，以及做中學。
-廣度則是知道其他領域有哪些方法。筆記用即興喜劇的「Yes, and」與費曼學習法舉例：知道它們，就能請 AI 用這些方法腦力激盪或檢驗理解。AI 知道很多，也不一定主動端出我們需要的方法。知道怎麼問，仍然有價值。
-【來源備註】notes/05-how-to-think-like-human.md：深度知識、廣度知識及原例。`,
+廣度則是知道其他領域有哪些方法。例如即興喜劇的「Yes, and」與費曼學習法：知道它們，就能請 AI 用這些方法腦力激盪或檢驗理解。AI 知道很多，也不一定主動端出我們需要的方法。知道怎麼問，仍然有價值。
+【來源備註】notes/05-how-to-think-like-human.md：深度知識；廣度知識；會計師、教練、Yes, and 與費曼學習法。`,
   `【17:45–19:15｜1 分 30 秒】
-第三項是品味。AI 可以很快給出很多初稿、概念與影片，但哪一個真正被需要，還要有人選。品味不只是喜不喜歡某個顏色，而是辨識什麼值得採納。缺少判斷，產量上升就可能只是更多 AI Slop。筆記用藝術家與作家的觀察帶出一句話：AI 是我們能力的放大器。原本就有創造力的人，可能把它用來做得更新穎；缺少品味的人，也可能放大低品質產出。
-第四項是能動性。筆記的定義很重要：當可能性的邊界既看不見、又一直改變時，仍願意主動測試這些邊界。不是等到所有人都寫好教學，才開始照做，而是願意試沒人建議過的任務，發現新能力，成果不好時提出質疑、要求改善。
-可以從小事開始，持續獲得正向強化。筆記引述研究說，合作獲益最多的人，不一定原本最擅長獨立作業，而是更積極互動的人。重點是主動試，再從回饋調整。
+第三項是品味。AI 可以很快給出很多初稿、概念與影片，但哪一個真正被需要，還要有人選。品味不只是喜不喜歡某個顏色，而是辨識什麼值得採納。缺少判斷，產量上升就可能只是更多 AI Slop。從藝術家與作家的表現可以看到：AI 是我們能力的放大器。原本就有創造力的人，可能把它用來做得更新穎；缺少品味的人，也可能放大低品質產出。
+第四項是能動性：當可能性的邊界既看不見、又一直改變時，仍願意主動測試這些邊界。不是等到所有人都寫好教學，才開始照做，而是願意試沒人建議過的任務，發現新能力，成果不好時提出質疑、要求改善。
+可以從小事開始，持續獲得正向強化。有研究發現，合作獲益最多的人，不一定原本最擅長獨立作業，而是更積極互動的人。重點是主動試，再從回饋調整。
 【停頓：想一項自己願意測試、也有能力判斷結果的小任務。】
-【來源備註】notes/05-how-to-think-like-human.md：品味、能動性。研究描述依筆記引述，未另行查證。`,
+【來源備註】notes/05-how-to-think-like-human.md：品味；能動性。`,
   `【19:15–20:00｜45 秒】
-最後，筆記用圍棋提醒我們，AI 對人的影響可能同時有兩面。棋手從 AI 學到新穎棋步，拓展了可能性，變得更強；但也可能留下缺口，不擅長利用真人對手的時間壓力與容易失誤的地方。
-我們不只選擇要不要用 AI，也在選擇怎樣成為工作者。用得好，它能拓展能力、讓我們更有創造力；用得不好，重要技能也可能逐漸萎縮。回到這份筆記的問題：理解 AI 的限制，培養知識、品味與能動性，並有意識地決定如何和它共存。謝謝大家。
-【來源備註】notes/05-how-to-think-like-human.md：AI 如何影響人類的能力；圍棋原例。研究依筆記引述。`,
+最後，從圍棋可以看到，AI 對人的影響可能同時有兩面。棋手從 AI 學到新穎棋步，拓展了可能性，變得更強；但也可能留下缺口，不擅長利用真人對手的時間壓力與容易失誤的地方。
+我們不只選擇要不要用 AI，也在選擇怎樣成為工作者。用得好，它能拓展能力、讓我們更有創造力；用得不好，重要技能也可能逐漸萎縮。回到一開始的問題：理解 AI 的限制，培養知識、品味與能動性，並有意識地決定如何和它共存。謝謝大家。
+【來源備註】notes/05-how-to-think-like-human.md：AI 如何影響人類的能力；圍棋範例。`,
+  undefined,
 ];
-export default [Cover, Forecast, Boundary, Scale, Reasoning, Training, Prediction, Errors, Context, ContextEngineering, Modes, Delegation, Efficiency, DontUse, BitterLesson, Knowledge, TasteAgency, Closing] satisfies Page[];
+export default [Cover, MovieQuestion, Forecast, Boundary, Scale, Reasoning, Training, Prediction, Errors, Context, ContextEngineering, Modes, Delegation, Efficiency, DontUse, BitterLesson, Knowledge, TasteAgency, Closing, AmplifierClosing] satisfies Page[];
