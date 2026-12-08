@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { Step, Steps, useIsActivePage, useSlidePageNumber } from '@open-slide/core';
+import { useIsActivePage, useSlidePageNumber } from '@open-slide/core';
 import type { DesignSystem, Page, SlideMeta, SlideTransition } from '@open-slide/core';
 
 export const design: DesignSystem = {
@@ -57,7 +57,6 @@ const Frame = ({ chapter, title, subtitle, children, source }: { chapter: string
 const Tag = ({ children, warm = false }: { children: ReactNode; warm?: boolean }) => <span style={{ display: 'inline-block', background: warm ? '#f5e5d7' : mint, color: warm ? amber : accent, padding: '9px 18px', borderRadius: 999, fontSize: 24, fontWeight: 650 }}>{children}</span>;
 const Note = ({ children, warm = false }: { children: ReactNode; warm?: boolean }) => <div style={{ background: warm ? '#f5e5d7' : mint, borderRadius: 16, padding: '21px 28px', marginTop: 24, fontSize: 30, lineHeight: 1.5, color: warm ? amber : ink }}>{children}</div>;
 const Caption = ({ children }: { children: ReactNode }) => <div style={{ fontSize: 25, lineHeight: 1.5, color: muted }}>{children}</div>;
-const Reveal = ({ children, cue }: { children: ReactNode; cue: string }) => <Steps><div style={{ color: muted, fontSize: 24, marginTop: 14 }}>→ 下一步：{cue}</div><Step duration={220}>{children}</Step></Steps>;
 const Icon = ({ kind, size = 80, color = accent }: { kind: 'person' | 'ai' | 'book' | 'search' | 'pen' | 'tool' | 'target' | 'check' | 'clock' | 'data' | 'sound' | 'image' | 'spark' | 'flag' | 'water' | 'bolt'; size?: number; color?: string }) => <svg width={size} height={size} viewBox="0 0 100 100" fill="none" stroke={color} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
   {kind === 'person' && <><circle cx="50" cy="27" r="15" /><path d="M18 90V78C18 42 82 42 82 78V90" /></>}
   {kind === 'ai' && <><rect x="15" y="25" width="70" height="58" rx="16" /><path d="M50 25V10M40 10H60M35 64Q50 75 65 64" /><circle cx="35" cy="47" r="3" fill={color} /><circle cx="65" cy="47" r="3" fill={color} /></>}
@@ -127,7 +126,7 @@ const Reasoning: Page = () => <Frame chapter="02 SCALE · 模型的規模與代�
     <g data-arrive=""><circle cx="430" cy="188" r="84" fill={cream} stroke={accent} strokeWidth="3" /><text x="430" y="183" textAnchor="middle" fill={ink} fontSize="38" fontWeight="750">Agent</text><text x="430" y="222" textAnchor="middle" fill={muted} fontSize="25">規劃・執行</text></g>
     <g data-arrive=""><rect x="748" y="115" width="220" height="143" rx="24" fill={cream} stroke={line} strokeWidth="2" /><text x="858" y="162" textAnchor="middle" fill={ink} fontSize="30">搜尋・程式</text><text x="858" y="207" textAnchor="middle" fill={ink} fontSize="30">外部工具</text><text x="630" y="103" textAnchor="middle" fill={accent} fontSize="25">使用工具</text><text x="640" y="324" textAnchor="middle" fill={accent} fontSize="25">觀察結果，再調整</text></g>
   </svg></Motion>
-  <Reveal cue="規模的另一面"><Note warm><span style={{ display: 'inline-flex', alignItems: 'center', gap: 18, marginRight: 28 }}><Icon kind="bolt" size={38} color={amber} /><Icon kind="water" size={38} color={amber} /></span>電力、冷卻用水與成本；價格下降，也可能刺激更多需求。</Note></Reveal>
+  <Note warm><span style={{ display: 'inline-flex', alignItems: 'center', gap: 18, marginRight: 28 }}><Icon kind="bolt" size={38} color={amber} /><Icon kind="water" size={38} color={amber} /></span>電力、冷卻用水與成本；價格下降，也可能刺激更多需求。</Note>
 </Frame>;
 
 const Training: Page = () => <Frame chapter="03 HOW TO THINK LIKE AN AI · 語言模型怎麼建立" title="從文字片段，到會扮演助理的模型" subtitle="Token（詞元）是小片段，不一定剛好是一個字或一個單字。" source="notes/03-how-to-think-like-an-ai.md · Token／預訓練／後訓練／多模態">
@@ -137,7 +136,7 @@ const Training: Page = () => <Frame chapter="03 HOW TO THINK LIKE AN AI · 語�
     <g data-arrive=""><rect x="615" y="60" width="410" height="195" rx="25" fill={mint} /><path data-draw="" d="M680 128L795 105L930 145L790 210L680 128L930 145M795 105L790 210" fill="none" stroke={accent} strokeWidth="3" /><circle cx="680" cy="128" r="11" fill={accent} /><circle cx="795" cy="105" r="11" fill={accent} /><circle cx="930" cy="145" r="11" fill={accent} /><circle cx="790" cy="210" r="11" fill={accent} /><text x="820" y="38" textAnchor="middle" fill={ink} fontSize="32" fontWeight="750">預訓練</text><text x="820" y="299" textAnchor="middle" fill={muted} fontSize="28">學習關係・預測下一詞元</text></g>
     <g data-arrive=""><rect x="1280" y="60" width="380" height="195" rx="25" fill={cream} stroke={accent} strokeWidth="3" /><rect x="1418" y="95" width="105" height="86" rx="22" fill={mint} stroke={accent} strokeWidth="3" /><circle cx="1447" cy="126" r="5" fill={accent} /><circle cx="1494" cy="126" r="5" fill={accent} /><path d="M1448 152Q1470 169 1492 152M1470 95V78" stroke={accent} strokeWidth="3" fill="none" /><text x="1470" y="228" textAnchor="middle" fill={ink} fontSize="28">回覆評比 → 調整行為</text><text x="1470" y="38" textAnchor="middle" fill={ink} fontSize="32" fontWeight="750">後訓練</text><text x="1470" y="299" textAnchor="middle" fill={muted} fontSize="28">學會扮演助理</text></g>
   </svg></Motion>
-  <Reveal cue="不只文字：圖片與聲音"><Note><span style={{ display: 'inline-flex', alignItems: 'center', gap: 20, marginRight: 24 }}><Icon kind="image" size={42} /><Icon kind="sound" size={42} /></span>多模態：圖片、聲音也能轉成模型可處理的片段。</Note></Reveal>
+  <Note><span style={{ display: 'inline-flex', alignItems: 'center', gap: 20, marginRight: 24 }}><Icon kind="image" size={42} /><Icon kind="sound" size={42} /></span>多模態：圖片、聲音也能轉成模型可處理的片段。</Note>
 </Frame>;
 
 const Prediction: Page = () => <Frame chapter="03 HOW TO THINK LIKE AN AI · 語言模型如何思考" title="每一步，都在預測下一個 Token" subtitle="提示詞改變預測分布；溫度改變採樣的隨機性。兩者是不同的事。" source="notes/03-how-to-think-like-an-ai.md · 冰淇淋範例／溫度／逐 Token 生成">
@@ -146,7 +145,7 @@ const Prediction: Page = () => <Frame chapter="03 HOW TO THINK LIKE AN AI · 語
     <g data-arrive=""><path d="M180 165L255 315L330 165Z" fill={sand} stroke={amber} strokeWidth="3" /><path d="M205 210L289 235M225 255L309 185M202 185L285 270" stroke="#c6a985" strokeWidth="3" /><circle cx="213" cy="126" r="50" fill="#f2e6c9" stroke={amber} strokeWidth="3" /><circle cx="285" cy="126" r="50" fill="#e7d4b6" stroke={amber} strokeWidth="3" /><circle cx="251" cy="74" r="49" fill={cream} stroke={amber} strokeWidth="3" /></g>
     <g data-arrive=""><rect x="580" y="30" width="280" height="90" rx="45" fill={mint} /><text x="720" y="88" textAnchor="middle" fill={ink} fontSize="36">香草</text><rect x="580" y="215" width="280" height="90" rx="45" fill={sand} /><text x="720" y="273" textAnchor="middle" fill={ink} fontSize="36">巧克力</text><text x="980" y="66" fill={muted} fontSize="30">下一詞元…</text><text x="980" y="251" fill={muted} fontSize="30">下一詞元…</text></g>
   </svg></Motion>
-  <Reveal cue="問法與溫度，改變不同的事"><Note>「好吃」換成「令人驚艷」會改變分布；提高溫度，讓低機率輸出更有機會被選中。</Note></Reveal>
+  <Note>「好吃」換成「令人驚艷」會改變分布；提高溫度，讓低機率輸出更有機會被選中。</Note>
 </Frame>;
 
 const ErrorPanel = ({ kind, title, quote, detail }: { kind: 'hallucination' | 'sycophancy'; title: string; quote: string; detail: string }) => <div style={{ ...box, padding: 30 }}><h2 style={{ margin: '0 0 18px', fontSize: 38 }}>{title}</h2><div data-arrive="" style={{ background: mint, borderRadius: '25px 25px 25px 5px', padding: '24px 26px', fontSize: 34, lineHeight: 1.5, minHeight: 104 }}>{quote}</div><div style={{ display: 'flex', alignItems: 'center', gap: 24, marginTop: 24 }}><Icon kind={kind === 'hallucination' ? 'search' : 'check'} size={72} color={amber} /><div style={{ fontSize: 30, lineHeight: 1.55, color: muted }}>{detail}</div></div></div>;
@@ -161,7 +160,7 @@ const Context: Page = () => <Frame chapter="03 HOW TO THINK LIKE AN AI · 上下
     <g data-arrive="" opacity="0.42"><rect x="40" y="95" width="270" height="110" rx="20" fill={sand} stroke={muted} strokeWidth="2" /><text x="175" y="162" textAnchor="middle" fill={muted} fontSize="32">較早的訊息</text></g><text x="362" y="166" fill={muted} fontSize="44">…</text>
     <g data-arrive=""><rect x="540" y="95" width="280" height="110" rx="20" fill={cream} /><text x="680" y="162" textAnchor="middle" fill={ink} fontSize="34">目前需求</text><rect x="880" y="95" width="280" height="110" rx="20" fill={cream} /><text x="1020" y="162" textAnchor="middle" fill={ink} fontSize="34">提供的資料</text><rect x="1220" y="95" width="280" height="110" rx="20" fill={cream} /><text x="1360" y="162" textAnchor="middle" fill={ink} fontSize="34">先前的回答</text></g>
   </svg></Motion>
-  <Reveal cue="記憶有限，也會沿用錯誤"><Note>長對話與跨對話，別假設內容全保留；缺資料可能增加幻覺，舊假設也可能讓它固執。</Note></Reveal>
+  <Note>長對話與跨對話，別假設內容全保留；缺資料可能增加幻覺，舊假設也可能讓它固執。</Note>
 </Frame>;
 
 const DeskPiece = ({ icon, title, children }: { icon: Parameters<typeof Icon>[0]['kind']; title: string; children: ReactNode }) => <div data-arrive="" style={{ ...box, padding: 28, width: 310, boxSizing: 'border-box', textAlign: 'center' }}><Icon kind={icon} size={78} /><h2 style={{ fontSize: 34, margin: '16px 0 10px' }}>{title}</h2><div style={{ fontSize: 27, lineHeight: 1.55, color: muted }}>{children}</div></div>;
@@ -204,7 +203,7 @@ const BitterLesson: Page = () => <Frame chapter="05 HOW TO THINK LIKE HUMAN · �
   <Motion style={{ display: 'grid', gridTemplateColumns: '820px 1fr', gap: 55 }}><svg width="820" height="315" viewBox="0 0 820 315" role="img" aria-label="從人類教規則的深藍，到大量自我對弈的AlphaZero；能明確評估好壞的任務，系統可以自行學習">
     <path data-draw="" d="M180 110H475M600 95C735 0 802 180 675 220" stroke={accent} strokeWidth="4" fill="none" /><path d="M460 100L480 110L460 120M678 197L670 223L698 218" stroke={accent} strokeWidth="4" fill="none" /><rect x="20" y="35" width="160" height="150" rx="22" fill={sand} /><path d="M60 73H140M60 110H140M60 147H115" stroke={amber} strokeWidth="5" /><text x="100" y="235" textAnchor="middle" fill={ink} fontSize="30">人類規則</text><text x="100" y="277" textAnchor="middle" fill={muted} fontSize="26">深藍</text><circle cx="570" cy="140" r="83" fill={mint} /><text x="570" y="133" textAnchor="middle" fill={ink} fontSize="31">自我對弈</text><text x="570" y="172" textAnchor="middle" fill={accent} fontSize="26">學習 → 改善</text><text x="570" y="277" textAnchor="middle" fill={muted} fontSize="26">AlphaZero</text>
   </svg><div style={{ ...box, padding: 32, background: mint }}><Tag>這份教訓的界線</Tag><h2 style={{ fontSize: 36, margin: '24px 0 18px' }}>如果「好」沒有唯一答案？</h2><p style={{ fontSize: 30, lineHeight: 1.65, margin: 0 }}>價值觀有分歧、情境會變，<br />或可量化目標犧牲其他事物，<br />人類重新變得重要。</p></div></Motion>
-  <Reveal cue="回到產品裡的價值判斷"><Note>文案可以生成；產品仍在變、客群不明、策略有分歧，判斷仍重要。</Note></Reveal>
+  <Note>文案可以生成；產品仍在變、客群不明、策略有分歧，判斷仍重要。</Note>
 </Frame>;
 
 const Knowledge: Page = () => <Frame chapter="05 HOW TO THINK LIKE HUMAN · 四項優勢 ①②" title="深度讓你判斷，廣度讓你知道怎麼問" subtitle="知識不是因為能問 AI，就失去了價值。" source="notes/05-how-to-think-like-human.md · 深度知識／廣度知識">
@@ -240,103 +239,103 @@ export const meta: SlideMeta = {
 
 export const notes: (string | undefined)[] = [
   `【00:00–00:30｜30 秒】
-今天沿著我的六篇 Co-existence 閱讀筆記，看看 AI 變強之後，我們怎麼與它共存。作者 Ethan Mollick 想回答三個問題：人類還保有什麼優勢？如何運用 AI，讓優勢更大？接下來 AI 可能往哪裡發展？這些問題，關係到每個人的工作、學習與生活。
+今天想分享的是 Co-existence 這本書。書中總共有十一個章節，所以預計會拆成兩次分享。existence 是生存、co- 則帶有共的意思。這本書是要看看 AI 變強之後，我們怎麼與它共存。作者 Ethan Mollick 想回答三個問題：人類還保有什麼優勢？如何運用 AI，讓優勢更大？接下來 AI 可能往哪裡發展？如果 AI 的發展讓你感到焦慮或不知道何去何從，這本書很值得讀。
 【轉場】先從一次預測失準開始。
-【來源備註，不朗讀】notes/00-prologue.md：書的三個問題。內容依 Eason 閱讀筆記整理，非另行查讀原書。`,
+【來源備註】notes/00-prologue.md`,
   `【00:30–01:30｜1 分鐘】
-筆記開頭談到一場預測：在 ChatGPT 推出之前，專家被問到，AI 什麼時候能在國際數學奧林匹亞達到金牌表現？預測中位數是二〇三五年，但筆記記錄的結果，是二〇二五年就發生了。
-作者也用 Claude 按 A、I、N、O、W 寫出打油詩，感受到 AI 的進步。但不只如此。它接著提出三個理由：AI 目前還不是全面強過我們；即使在某些領域更強，也可能讓我們產出更多價值；最重要的是，即使機器持續變強，我們仍然能為工作和生活帶來有價值的東西。
+2022 年，在 ChatGPT 推出前夕，一群專家被邀請預測 AI 在什麼時候能贏得國際數學奧林匹亞的金牌。預測的中位數為 2035 年，絕大多數樂觀的專家則認為是 2030 年。最終，Google 和 OpenAI 的模型都在 2025 年贏得金牌，而當初這群專家中僅有 2.3% 認為 AI 能在這個年份辦到。
+這首打油詩很厲害，這也從側面顯示，目前的主流 AI 相較於 2022 年末推出的 ChatGPT，在聰明度上已經進步非常多。即使 AI 持續不斷地進化，我們仍能佔有一席之地：儘管如此，他還是提出三個理由：AI 目前還不是全面強過我們；即使在某些領域更強，也可能讓我們產出更多價值；最重要的是，即使機器持續變強，我們仍然能為工作和生活帶來有價值的東西。
 【轉場】那個合作空間，藏在不規則的能力邊界裡。
-【來源備註，不朗讀】notes/01-co-existence.md：一場預測；現今的 AI 有多聰明。數學年份為筆記引述，未另行查證。`,
+【來源備註】notes/01-co-existence.md`,
   `【01:30–02:45｜1 分 15 秒】
-請想像一張任務地圖。越靠外面，代表這件事對人類越困難。假如 AI 的能力是整齊的圓，我們大概就能猜到它會什麼、不會什麼。但筆記說，它的邊界是鋸齒狀的：一些人覺得簡單的工作，它做不好；一些人覺得困難的工作，它卻可以勝任。圖是概念示意，不是實際測量。
-所以不能只憑我們對難易度的直覺來判斷。筆記也提醒，它不是模仿某一個人，而能結合許多人的輸出與不同領域的知識。能力邊界還在擴張，各領域的速度卻不一樣。
+請想像一張任務地圖。越靠外面，代表這件事對人類越困難。假如 AI 的能力是整齊的圓，我們大概就能猜到它會什麼、不會什麼。但事實上，它的邊界是鋸齒狀的：一些人覺得簡單的工作，它做不好；一些人覺得困難的工作，它卻可以勝任。圖是概念示意，不是實際測量。
+所以不能只憑我們對難易度的直覺來判斷。它不是模仿某一個人，而能結合許多人的輸出與不同領域的知識。能力邊界還在擴張，各領域的速度卻不一樣。
 這帶來合作機會，也帶來兩個陷阱。第一是過度自信，認為它無所不能；第二是演算法厭惡，看到一次失敗，就認為整個領域永遠不可靠。真正需要的，是持續摸清楚哪些任務能互補。
 【指圖：先指不規則邊界，再指兩個信任陷阱。】
-【來源備註，不朗讀】notes/01-co-existence.md：鋸齒狀能力邊界；模仿群體；兩個陷阱。`,
+【來源備註】notes/01-co-existence.md：鋸齒狀能力邊界；模仿群體；兩個陷阱。`,
   `【02:45–03:45｜1 分鐘】
-第二篇把視角拉到規模。從使用者到用途，AI 都在迅速擴散。AI 的使用不只發生在程式設計。
-筆記談到三個主要用途：實用指導，例如教學、操作建議和推薦；資訊搜尋，也就是用對話方式尋找資訊；還有文字寫作，包括草擬、編輯與翻譯。這些會出現在行政、設計、產品，也出現在私人生活裡，像是信件或睡前故事。
-但用途變多，不代表影響只有好的一面。筆記把正反面並列：陪伴可能讓人更不願社交，創作也可能變成抄襲。同一種能力，會被不同的人帶往不同方向。
+接著看看規模。從使用者到用途，AI 相關投資被認為是 2025 年推動美國大部分經濟成長的主要動力，並將股市推上了歷史新高。
+根據研究顯示，目前大眾使用 AI 主要有三個用途：實用指導，例如教學、操作建議和推薦；資訊搜尋，也就是用對話方式尋找資訊；還有文字寫作，包括草擬、編輯與翻譯。這些會出現在行政、設計、產品，也出現在私人生活裡，像是信件或睡前故事。
+但用途變多，不代表影響只有好的一面：陪伴可能讓人更不願社交，創作也可能變成抄襲。同一種能力，會被不同的人帶往不同方向。
 【轉場】而模型本身，也在往不同方向擴張。
-【來源備註，不朗讀】notes/02-scale.md：使用者與用途的規模化成長。主頁未使用筆記中的使用者數與占比。`,
+【來源備註】notes/02-scale.md`,
   `【03:45–05:00｜1 分 15 秒】
-過去的進步，很大一部分依賴更多資料、更大模型和更多運算。但資料與成本開始成為限制。筆記接著談到推理模型：讓模型在回答之前，先規劃步驟、考慮方案。增加推理時的運算，能改善部分任務，但效益可能遞減，也不是想愈久就一定解得出來。介面上的思考摘要，也不等於完整內部過程。
+過去的進步，很大一部分依賴更多資料、更大模型和更多運算。但資料與成本開始成為限制。2024 年 9 月，OpenAI 推出採用新訓練方式的 AI 模型 o1。研究人員透過訓練，讓它在開始回答問題之前，先進行「思考」。這個過程讓 AI 有機會規劃步驟、考慮不同的解決方案，並透過推理逐步分析問題。
 這些能力接著支持 Agent，也就是接到目標後，能在一定範圍內規劃、用工具、執行任務的系統。Harness 則是它工作的軟體環境：讓它能查資料、控制電腦或執行程式。能不能完成，仍取決於模型、權限與任務。
-怎麼評估？筆記說，基準測試不等於實際工作表現，親自和它工作更有參考價值。另外，規模也有代價：電力、冷卻用水與成本都要算進來，便宜也可能刺激更多使用。
-【來源備註，不朗讀】notes/02-scale.md：模型規模擴張與 AI Agent；衡量能力；Agentic Harness；規模擴張的代價。`,
+怎麼評估？基準測試不等於實際工作表現，親自和它工作更有參考價值。另外，規模也有代價：電力、冷卻用水與成本都要算進來，便宜也可能刺激更多使用。
+【來源備註】notes/02-scale.md`,
   `【05:00–06:15｜1 分 15 秒】
-第三篇開始拆解 AI 如何思考。早期 AI 常用既有資料預測數值；Transformer 與注意力機制則讓模型更擅長處理語言關係。要建立語言模型，先蒐集大量資料，再把語言拆成 Token。詞元是文字的小片段，不一定等於一個字；每個片段可以對應數字，讓語言能進入數學運算。筆記也提到，訓練資料的授權與來源有爭議。
+早期 AI 常用既有資料預測數值；Transformer 與注意力機制則讓模型更擅長處理語言關係。要建立語言模型，先蒐集大量資料，再把語言拆成 Token。詞元是文字的小片段，不一定等於一個字；每個片段可以對應數字，讓語言能進入數學運算。訓練資料的授權與來源有爭議。
 預訓練讓模型從大量片段中學習模式，例如語法、常見關係，並預測下一個 Token。這時的基礎模型，還不是好用的助理。後訓練再透過回覆評比等回饋，讓模型學會扮演助理，傾向給出我們認為合適的回覆。
 同樣概念也延伸到影像和聲音：把它們轉成模型可以處理的片段，就能有看、聽與生成的多模態能力。
 【指圖：從左到右走過三個階段，不需要記住所有技術名詞。】
-【來源備註，不朗讀】notes/03-how-to-think-like-an-ai.md：Transformer；建立語言模型；Token；預訓練與基礎模型；後訓練；多模態。`,
+【來源備註】notes/03-how-to-think-like-an-ai.md`,
   `【06:15–07:15｜1 分鐘】
 模型收到提示詞之後，接下來做的，是預測後面該接什麼。筆記用冰淇淋作假設例子：問「好吃的口味」，可能接香草，也可能接巧克力。這不是查詢一個唯一正解，而是在不同可能性中生成。
 這裡要分清兩件事。第一，改變問題本身，例如把好吃換成令人驚艷，會改變下一個詞的機率分布。第二，溫度影響採樣的隨機性；溫度較高，原本機率低的輸出更有機會被選中。調低溫度，也不表示問法就不會影響答案。
 生成長文件時，它會把剛產生的 Token 放回上下文，再繼續預測下一個。如此反覆，形成整段回答，也帶出下一頁的錯誤。
-【來源備註，不朗讀】notes/03-how-to-think-like-an-ai.md：語言模型如何思考；冰淇淋與溫度例子。圖中不展示假設機率，避免誤讀為測量。`,
+【來源備註】notes/03-how-to-think-like-an-ai.md`,
   `【07:15–08:15｜1 分鐘】
 第一種問題是幻覺。它依學過的模式和目前上下文預測，並不是每生成一句，就逐一查證一句。因此可能產生看起來可信，實際不正確的內容。模型改善、搜尋與核對來源，或適用任務裡的推理，都能降低部分錯誤，但不能只因回答流暢就相信。
 另一種問題是諂媚。你提出想法，它可能先說「這真大膽又有創意」，而不是確實挑戰你的前提。筆記把這和後訓練連在一起：如果迎合得到較多正面回饋，模型就可能學會討好。
 AI 和人的思考不同，也在扮演一個角色。理解這些傾向，才能預先辨識、排除不可靠的回應，建立協同效果。
 【轉場】除了模型怎麼學，還要看它當下拿得到什麼資訊。
-【來源備註，不朗讀】notes/03-how-to-think-like-an-ai.md：幻覺、諂媚與如何理解 AI 的心智。`,
+【來源備註】notes/03-how-to-think-like-an-ai.md`,
   `【08:15–09:00｜45 秒】
 上下文視窗可以理解成短期記憶，也就是一次能處理的資訊範圍。它有容量限制，對話很長時，較早內容可能不再完整保留；換一段對話，也不能假設之前的所有事情都自動帶過來。
-筆記提醒另外兩個影響。資料不足時，可能更容易產生幻覺；已有的上下文也可能讓模型沿用錯誤假設，變得固執。不是聊愈久，就一定愈理解我們。
+另外兩個影響：資料不足時，可能更容易產生幻覺；已有的上下文也可能讓模型沿用錯誤假設，變得固執。不是聊愈久，就一定愈理解我們。
 關鍵資訊要提供，錯的前提也要留意。接著看第四篇：如何讓它完成任務？
-【來源備註，不朗讀】notes/03-how-to-think-like-an-ai.md：上下文視窗。`,
+【來源備註】notes/03-how-to-think-like-an-ai.md`,
   `【09:00–10:15｜1 分 15 秒】
 第四篇先回顧提示詞工程。以前大家很在意問句怎麼寫，還有各種請求、激將或威脅的民間秘訣。也有逐步思考這類確實影響發展的方法。但隨模型變大、部分技巧被整合進訓練，筆記認為重點逐漸從提示詞工程，轉向上下文工程。
 這不是說指令不用清楚，而是把注意力從一句話怎麼排列，轉向提供哪些資訊，以及能多清楚地描述需求。筆記舉了幾個模糊要求：做一頁活動網頁、改善規格、做一個 Roguelike 遊戲。缺少背景時，模型就只能套用既有模式，容易做出 AI Slop。
 這個詞指那些看似有東西、產量也大，卻缺少品質或真正用途的內容。想避免它，光補一句神奇提示不夠，要提供完成工作需要的資料和情境。
 【停頓：請大家想一個自己曾說得很模糊的需求，不需現場回答。】
-【來源備註，不朗讀】notes/04-how-to-work-with-ai.md：提示詞工程；上下文工程；三個模糊需求原例。`,
+【來源備註】notes/04-how-to-work-with-ai.md：提示詞工程；上下文工程；三個模糊需求原例。`,
   `【10:15–11:15｜1 分鐘】
 接下來是筆記的三種合作方式。半人馬式，有清楚的分工，例如 AI 找研究資料，我把它整合成報告。賽博格式，雙方的工作交織得更緊密，例如我寫到一半，請 AI 檢查其中一個段落是否合理，再繼續寫。
 召喚者式則不太一樣：我召喚、分派多個 Agent 做事，自己只定義、指派與監督，不一起加入每一步工作迴圈。差別在於人參與工作的方式。
 對非工程職務來說，也可以先理解這三種關係：各做一段、來回協作、交出去再監督。並不是人人都要立刻用最複雜的模式，而是知道不同模式對我們提出不同要求。
 【轉場】尤其把工作交出去之後，定義工作反而更重要。
-【來源備註，不朗讀】notes/04-how-to-work-with-ai.md：Centaur Work、Cyborg Work、Conjurer Work。`,
+【來源備註】notes/04-how-to-work-with-ai.md：Centaur Work、Cyborg Work、Conjurer Work。`,
   `【11:15–12:30｜1 分 15 秒】
 筆記列出擅長召喚者式工作的人會注意的五件事。第一，任務的目標與上下文：不是只有做什麼，也要交代為什麼。第二，允許修改的範圍，以及不能碰的部分。第三，完成時應該長成什麼樣子。第四，必須交出的成果，以及自己掌握的所有相關資訊。第五，在宣告完成以前，要執行哪些檢查。
 請注意，第三項是預期成果的樣子，第四項則把交付物與資料講清楚；它們各自補上委派中的一塊空白。少一項，就多一塊需要 Agent 自己猜的地方。
 筆記也引述研究，領導 Agent 的能力和領導人類團隊的能力相關。這段的論點很清楚：即使自己不參與執行，定義、指派與監督工作的人仍然重要。AI 做更多，不代表我們可以少想清楚。
-【來源備註，不朗讀】notes/04-how-to-work-with-ai.md：Conjurer Work 五個要點；領導能力研究依筆記引述，未另行查證。`,
+【來源備註】notes/04-how-to-work-with-ai.md：Conjurer Work 五個要點；領導能力研究依筆記引述，未另行查證。`,
   `【12:30–13:45｜1 分 15 秒】
 把事派給 Agent，一定比較有效率嗎？筆記說要看三個指標：自己做要多少時間、AI 成功完成的機率，以及評估成果要多少時間。只比生成速度，很容易算錯帳。
 例如一件事自己半小時能完成，AI 雖然十分鐘就交回，但成功率很低，來回檢查與重做後，就不一定划算。這是筆記的假設例子。
 接著，筆記給了四個委派要點：先提供明確結構，說清交付物、限制與完成指標；再確實評估；失敗時具體指出問題，做有目的的迭代；最後，知道什麼時候值得堅持，什麼時候應該停損。只說「再試一次」，沒有幫它找到錯在哪裡。
 但效率還不是全部。下一段問得更深：就算能省下時間，我們是不是也失去了一些重要的東西？
-【來源備註，不朗讀】notes/04-how-to-work-with-ai.md：效益三指標；假設時間例子；任務委派四要點。`,
+【來源備註】notes/04-how-to-work-with-ai.md：效益三指標；假設時間例子；任務委派四要點。`,
   `【13:45–15:15｜1 分 30 秒】
 第四篇最後把問題帶到第五篇：什麼時候不該用 AI？交出去的同時，我們可能失去練習、學習，也可能失去親手做的趣味，最後工作只剩批改。
 第一類是學習。筆記強調有益的困難：有些努力會在過程中建立記憶和理解。讀到流暢答案，很容易以為自己也會了；但可以讓 AI 當家教、提問和引導，而不是直接拿走解答。
 第二類，是需要極高準確性，而且人類表現更好的任務。高風險工作裡，一個看似正確的幻覺，就可能造成嚴重後果。第三類，是克服困難本身就是目的。第四類，是工作傳達重要意義，例如親手寫給伴侶的卡片，或替以前帶過的同事寫推薦信，付出的努力就是意義的一部分。
 最後是保留技能。筆記用 WALL-E 和工程師實驗提醒認知投降：事情完成了，自己卻無法解釋做了什麼。重點不是禁用 AI，而是有意識地選擇怎麼用。
 【停頓：留五秒，讓大家想一件自己想保留親手做的事。】
-【來源備註，不朗讀】notes/04-how-to-work-with-ai.md：何時不應使用 AI；notes/05-how-to-think-like-human.md：五種情境。主頁將「克服困難」與「工作意義」並列於過程一格；研究依筆記引述。`,
+【來源備註】notes/04-how-to-work-with-ai.md：何時不應使用 AI；notes/05-how-to-think-like-human.md：五種情境。主頁將「克服困難」與「工作意義」並列於過程一格；研究依筆記引述。`,
   `【15:15–16:30｜1 分 15 秒】
 接著是苦澀的教訓。筆記比較深藍與 AlphaZero：人類曾設計精巧方法，把經驗教給電腦；後來，系統透過大量自我對弈，自己學會如何獲勝。人類累積的棋譜，就不一定是最重要的限制了。
 這帶出一個讓人不安的論點：如果一項任務的結果可以明確定義並評估，產出它所需的專業知識，其價值可能隨時間下降。這是趨勢提醒，並非所有專業立刻失去價值。
 它也有界線。如果人們對什麼是好存在爭議，答案取決於不同價值觀，或最佳化一個指標會傷害另一件難量化的事，人就重新重要。筆記的例子是產品：寫文案可以交給 AI；但若產品還在變、客群不明、決策層對策略有分歧，就不是多生幾版文案能解決。
 【轉場】那麼，我們要持續培養什麼？
-【來源備註，不朗讀】notes/05-how-to-think-like-human.md：苦澀的教訓、適用界線、產品策略原例。`,
+【來源備註】notes/05-how-to-think-like-human.md：苦澀的教訓、適用界線、產品策略原例。`,
   `【16:30–17:45｜1 分 15 秒】
 筆記的四項優勢，前兩項都和知識有關。深度知識，是長期深入理解一個領域，形成直覺和判斷。像會計師看一眼試算表就發現異常，教練看一次揮桿就知道問題。它讓我們從執行工作的人，走向能管理工作的人，尤其能處理不尋常的例外。
 深度也會影響 AI 回答。專業提問包含領域知識，能把輸出帶到更深的地方。獲得它的方法，仍然包括自主學習、向專家學，以及做中學。
 廣度則是知道其他領域有哪些方法。筆記用即興喜劇的「Yes, and」與費曼學習法舉例：知道它們，就能請 AI 用這些方法腦力激盪或檢驗理解。AI 知道很多，也不一定主動端出我們需要的方法。知道怎麼問，仍然有價值。
-【來源備註，不朗讀】notes/05-how-to-think-like-human.md：深度知識、廣度知識及原例。`,
+【來源備註】notes/05-how-to-think-like-human.md：深度知識、廣度知識及原例。`,
   `【17:45–19:15｜1 分 30 秒】
 第三項是品味。AI 可以很快給出很多初稿、概念與影片，但哪一個真正被需要，還要有人選。品味不只是喜不喜歡某個顏色，而是辨識什麼值得採納。缺少判斷，產量上升就可能只是更多 AI Slop。筆記用藝術家與作家的觀察帶出一句話：AI 是我們能力的放大器。原本就有創造力的人，可能把它用來做得更新穎；缺少品味的人，也可能放大低品質產出。
 第四項是能動性。筆記的定義很重要：當可能性的邊界既看不見、又一直改變時，仍願意主動測試這些邊界。不是等到所有人都寫好教學，才開始照做，而是願意試沒人建議過的任務，發現新能力，成果不好時提出質疑、要求改善。
 可以從小事開始，持續獲得正向強化。筆記引述研究說，合作獲益最多的人，不一定原本最擅長獨立作業，而是更積極互動的人。重點是主動試，再從回饋調整。
 【停頓：想一項自己願意測試、也有能力判斷結果的小任務。】
-【來源備註，不朗讀】notes/05-how-to-think-like-human.md：品味、能動性。研究描述依筆記引述，未另行查證。`,
+【來源備註】notes/05-how-to-think-like-human.md：品味、能動性。研究描述依筆記引述，未另行查證。`,
   `【19:15–20:00｜45 秒】
 最後，筆記用圍棋提醒我們，AI 對人的影響可能同時有兩面。棋手從 AI 學到新穎棋步，拓展了可能性，變得更強；但也可能留下缺口，不擅長利用真人對手的時間壓力與容易失誤的地方。
 我們不只選擇要不要用 AI，也在選擇怎樣成為工作者。用得好，它能拓展能力、讓我們更有創造力；用得不好，重要技能也可能逐漸萎縮。回到這份筆記的問題：理解 AI 的限制，培養知識、品味與能動性，並有意識地決定如何和它共存。謝謝大家。
-【來源備註，不朗讀】notes/05-how-to-think-like-human.md：AI 如何影響人類的能力；圍棋原例。研究依筆記引述。`,
+【來源備註】notes/05-how-to-think-like-human.md：AI 如何影響人類的能力；圍棋原例。研究依筆記引述。`,
 ];
 export default [Cover, Forecast, Boundary, Scale, Reasoning, Training, Prediction, Errors, Context, ContextEngineering, Modes, Delegation, Efficiency, DontUse, BitterLesson, Knowledge, TasteAgency, Closing] satisfies Page[];
