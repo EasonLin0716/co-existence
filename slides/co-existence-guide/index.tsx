@@ -95,13 +95,13 @@ const Cover: Page = () => <section style={{ width: '100%', height: '100%', boxSi
 </section>;
 
 const Forecast: Page = () => <Frame chapter="01 CO-EXISTENCE · 一場預測" title="進步比預期快，人仍能帶來價值" subtitle="筆記以數學奧林匹亞的預測失準，帶出與 AI 共存的問題。" source="notes/01-co-existence.md · 一場預測／現今的 AI 有多聰明">
-  <Motion><svg width="1680" height="315" viewBox="0 0 1680 315" role="img" aria-label="數學奧林匹亞金牌表現：預測2035年，筆記記錄2025年達成；年份為筆記引述">
+  <Motion><svg width="1680" height="315" viewBox="0 0 1680 315" role="img" aria-label="數學奧林匹亞金牌表現：預測2035年，2025年達成">
     <path data-draw="" d="M100 235H1570" stroke={line} strokeWidth="7" fill="none" /><path data-draw="" d="M100 235H760" stroke={accent} strokeWidth="7" fill="none" />
     <circle cx="100" cy="235" r="12" fill={ink} /><text x="100" y="293" fill={muted} fontSize="28">2022 專家預測</text>
     <g data-arrive=""><circle cx="760" cy="235" r="18" fill={accent} /><text x="760" y="135" textAnchor="middle" fill={accent} fontSize="106" fontWeight="800">2025</text><text x="760" y="184" textAnchor="middle" fill={ink} fontSize="30">模型達金牌表現</text><path d="M730 11L750 54L784 11M736 42H778L785 83L757 101L729 83Z" transform="translate(-180 20)" fill={sand} stroke={amber} strokeWidth="3" /></g>
     <g data-arrive=""><circle cx="1460" cy="235" r="15" fill={cream} stroke={muted} strokeWidth="4" /><text x="1460" y="135" textAnchor="middle" fill={muted} fontSize="106" fontWeight="800">2035</text><text x="1460" y="184" textAnchor="middle" fill={muted} fontSize="30">原預測的中位數</text></g>
   </svg></Motion>
-  <Note>AI 尚未全面超越人類；即使更強，也可能讓我們產出更多價值。</Note><div style={{ marginTop: 18 }}><Caption>時間線為概念排版；年份與研究依閱讀筆記引述，未另行查證。</Caption></div>
+  <Note>AI 尚未全面超越人類；即使更強，也可能讓我們產出更多價值。</Note>
 </Frame>;
 
 const Boundary: Page = () => <Frame chapter="01 CO-EXISTENCE · 鋸齒狀能力邊界" title="人類覺得難，不代表 AI 也覺得難" subtitle="能力不是平滑的圓；不同領域的進步，也不同步。" source="notes/01-co-existence.md · 鋸齒狀能力邊界／兩個陷阱">
